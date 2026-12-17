@@ -9,6 +9,7 @@ import * as guessme from './guessme.js';
 import * as wave from './wavelength.js';
 
 const MODES = { describe, knowme, guessme, wave };
+const APP_VERSION = '1.4';   // shown in the lobby; bump on every update so you can check both phones match
 const SESSION_KEY = 'ustwo-session';
 const NAME_KEY = 'ustwo-name';
 const DECKS_KEY = 'ustwo-decks';   // which words/questions are still unseen, kept across sessions
@@ -68,6 +69,7 @@ function apply(a, who) {
     else if (a.type === 'lobby') state.game = null;
     else if (state.game) {
       const r = MODES[state.game.mode].apply(state, a, who);
+      if (r && r.skip) return;   // ignored action: nothing changed, don't redraw
       if (r && r.live) {
         // Frequent small update (e.g. a needle being dragged): skip the full re-render.
         if (who === 'h') net.send({ t: 'live', v: state.game.needle });
@@ -171,7 +173,7 @@ function lobby(c) {
       <div class="sc-row"><span>🌊 Wavelength</span><span>${wv}</span></div>
     </section>
     <div class="grow"></div>
-    <div class="foot"><span>Room ${esc(code)}</span><button class="link" data-ui="share">Invite link</button><button class="link" data-ui="leave">Leave</button></div>
+    <div class="foot"><span>Room ${esc(code)} · v${APP_VERSION}</span><button class="link" data-ui="share">Invite link</button><button class="link" data-ui="leave">Leave</button></div>
   </div>`;
 }
 
@@ -377,5 +379,8 @@ async function resume() {
     render();
   }
 }
+
+// Make the phone check for the newest files on every visit (see sw.js).
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 resume();

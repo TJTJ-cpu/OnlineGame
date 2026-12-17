@@ -35,7 +35,8 @@ function next(state, g) {
 export function apply(state, a, who) {
   const g = state.game;
   if (a.type === 'wmove') {
-    if (g.phase !== 'clue' || who === g.giver) return;
+    // A late needle update (e.g. arriving after Lock in) is simply dropped: no re-render either way.
+    if (g.phase !== 'clue' || who === g.giver) return { skip: true };
     g.needle = clamp(a.v);
     return { live: true };   // high-frequency update: sent as a small message, no full re-render
   }
@@ -44,7 +45,10 @@ export function apply(state, a, who) {
     g.pts = pointsFor(Math.abs(g.needle - g.target));
     g.score += g.pts;
     g.phase = 'reveal';
+    g.revealedAt = Date.now();
   } else if (a.type === 'wnext' && g.phase === 'reveal') {
+    // Ignore taps in the first moment after the reveal (e.g. a double tap on Lock in).
+    if (Date.now() - (g.revealedAt || 0) < 1000) return { skip: true };
     if (g.i + 1 >= ROUND) {
       g.phase = 'done';
       const w = (state.scores.wave ||= { rounds: 0, best: null, last: null });
@@ -137,10 +141,10 @@ export function patch(state) {
 export function mount(state, root, c) {
   const track = root.querySelector('[data-drag]');
   const lock = root.querySelector('[data-lock]');
-  if (lock) lock.addEventListener('click', () => c.dispatch({ type: 'wlock', v: state.game.needle }));
+  let dragging = false, lastSent = 0, trailing = null;
+  if (lock) lock.addEventListener('click', () => { clearTimeout(trailing); c.dispatch({ type: 'wlock', v: state.game.needle }); });
   if (!track) return;
   const needle = track.querySelector('.wl-needle');
-  let dragging = false, lastSent = 0, trailing = null;
   const set = (e) => {
     const r = track.getBoundingClientRect();
     const v = clamp(((e.clientX - r.left) / r.width) * 100);
@@ -154,7 +158,7 @@ export function mount(state, root, c) {
   };
   track.addEventListener('pointerdown', (e) => { dragging = true; track.setPointerCapture(e.pointerId); set(e); });
   track.addEventListener('pointermove', (e) => { if (dragging) set(e); });
-  const end = () => { if (!dragging) return; dragging = false; c.quiet({ type: 'wmove', v: state.game.needle }); };
+  const end = () => { if (!dragging) return; dragging = false; clearTimeout(trailing); c.quiet({ type: 'wmove', v: state.game.needle }); };
   track.addEventListener('pointerup', end);
   track.addEventListener('pointercancel', end);
 }

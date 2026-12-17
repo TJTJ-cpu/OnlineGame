@@ -42,4 +42,5 @@ no build command, no output directory. Done.
     data/words.js       Describe it words
     data/questions.js   Know Me + Guess Me questions
     data/scales.js      Wavelength scales
+    sw.js               makes phones always fetch the newest files
     vendor/peerjs.min.js  PeerJS 1.5.4
