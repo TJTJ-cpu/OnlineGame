@@ -5,6 +5,7 @@ Little games for two people to play on their phones while on a (video) call.
 - **Describe it**: describe the word in any language without saying it; your partner guesses the English word out loud. Timed turns (1:00 / 1:30 / 2:00); categories Food, Animals, Around the house, Feelings, Sports, or Mix (1,000+ words).
 - **Know Me**: a question about one of you; you both answer secretly (Yes/No or This-or-That) and see if you match. 10 questions, team score.
 - **Guess Me**: a question about one of you; the other guesses out loud and the one asked taps Correct or Wrong. 10 questions.
+- **Wavelength**: a scale (e.g. Trash ↔ Delicious) with a hidden target only the clue-giver sees; they say a clue out loud and the partner drags a needle to where it belongs. 10 rounds, team score out of 40.
 
 No accounts: just a name and scores for the current session.
 
@@ -36,7 +37,9 @@ no build command, no output directory. Done.
     js/describe.js      Describe it
     js/knowme.js        Know Me
     js/guessme.js       Guess Me
+    js/wavelength.js    Wavelength
     js/util.js          small helpers
     data/words.js       Describe it words
     data/questions.js   Know Me + Guess Me questions
+    data/scales.js      Wavelength scales
     vendor/peerjs.min.js  PeerJS 1.5.4

@@ -142,3 +142,24 @@ input:focus { border-color: var(--accent); }
 .scorecard { background: var(--card); border-radius: var(--r); padding: 6px 16px; }
 .sc-line { display: flex; justify-content: space-between; padding: 10px 0; font-size: 1.1rem; }
 .sc-line + .sc-line { border-top: 1px solid #ffffff14; }
+
+/* wavelength */
+.wl-score { text-align: center; color: var(--mute); }
+.wl-score b { color: var(--ink); font-size: 1.2rem; }
+.wl { margin: auto 0; }
+.wl-labels { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-weight: 700; font-size: 1.15rem; }
+.wl-labels span { max-width: 48%; }
+.wl-labels span:last-child { text-align: right; }
+.wl-track {
+  position: relative; height: 96px; border-radius: var(--r); overflow: hidden;
+  background: linear-gradient(90deg, #3d6bff33, #2a1f33 50%, #ff5c8a33); border: 2px solid #4a3a5c;
+}
+.wl-track.drag { touch-action: none; cursor: grab; border-color: var(--accent); }
+.wl-zone { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #1a1220; }
+.wl-zone.z2 { background: #ffb34755; }
+.wl-zone.z3 { background: #ff8a5caa; }
+.wl-zone.z4 { background: var(--accent); }
+.wl-needle { position: absolute; top: 0; bottom: 0; width: 0; }
+.wl-needle::before { content: ''; position: absolute; top: 0; bottom: 0; left: -2px; width: 4px; background: var(--ink); box-shadow: 0 0 8px #000a; }
+.wl-needle i { position: absolute; bottom: 6px; left: -14px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); box-shadow: 0 2px 8px #000a; }
+.wl-track:not(.drag) .wl-needle { transition: left .12s linear; }

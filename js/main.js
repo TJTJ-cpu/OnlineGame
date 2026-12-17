@@ -6,8 +6,9 @@ import { esc, other, act } from './util.js';
 import * as describe from './describe.js';
 import * as knowme from './knowme.js';
 import * as guessme from './guessme.js';
+import * as wave from './wavelength.js';
 
-const MODES = { describe, knowme, guessme };
+const MODES = { describe, knowme, guessme, wave };
 const SESSION_KEY = 'ustwo-session';
 const NAME_KEY = 'ustwo-name';
 const DECKS_KEY = 'ustwo-decks';   // which words/questions are still unseen, kept across sessions
@@ -33,7 +34,7 @@ function newState(hostName) {
   return {
     players: { h: hostName, g: null },
     settings: { duration: 60, category: 'mix' },
-    scores: { describe: { h: 0, g: 0 }, guessme: { h: 0, g: 0 }, knowme: { rounds: 0, best: null, last: null } },
+    scores: { describe: { h: 0, g: 0 }, guessme: { h: 0, g: 0 }, knowme: { rounds: 0, best: null, last: null }, wave: { rounds: 0, best: null, last: null } },
     game: null,
     decks: loadDecks(),
   };
@@ -65,15 +66,27 @@ function apply(a, who) {
   try {
     if (a.type === 'mode' && MODES[a.mode]) state.game = MODES[a.mode].start(state, who);
     else if (a.type === 'lobby') state.game = null;
-    else if (state.game) MODES[state.game.mode].apply(state, a, who);
+    else if (state.game) {
+      const r = MODES[state.game.mode].apply(state, a, who);
+      if (r && r.live) {
+        // Frequent small update (e.g. a needle being dragged): skip the full re-render.
+        if (who === 'h') net.send({ t: 'live', v: state.game.needle });
+        else MODES[state.game.mode].patch(state);
+        return;
+      }
+    }
   } catch (e) { console.error(e); }
   commit();
 }
 
-function dispatch(a) {
-  if (navigator.vibrate) navigator.vibrate(12);
+function quiet(a) {
   if (me === 'h') apply(a, 'h');
   else net.send({ t: 'act', a });
+}
+
+function dispatch(a) {
+  if (navigator.vibrate) navigator.vibrate(12);
+  quiet(a);
 }
 
 net.onMessage = (m) => {
@@ -88,6 +101,8 @@ net.onMessage = (m) => {
       if (s.game && s.game.remaining != null) s.game.endsAt = Date.now() + s.game.remaining;
       state = s;
       render();
+    } else if (m.t === 'live') {
+      if (state && state.game && state.game.mode === 'wave') { state.game.needle = m.v; MODES.wave.patch(state); }
     } else if (m.t === 'bye') {
       net.closed = true;
       showGone(`${(state && state.players.h) || 'Your partner'} closed the room.`);
@@ -110,16 +125,18 @@ net.onStatus = (st) => {
 
 // ---------- screens
 function render() {
-  let html;
+  let html, ctxForMount = null;
   if (state && (me === 'g' || state.players.g)) {
-    const ctx = { me, other: other(me), name: (id) => esc(state.players[id] || '…'), timeLeft, fmt };
+    const ctx = { me, other: other(me), name: (id) => esc(state.players[id] || '…'), timeLeft, fmt, dispatch, quiet };
     const g = state.game;
     html = banner() + (g ? MODES[g.mode].view(state, ctx) : lobby(ctx));
+    ctxForMount = ctx;
     lastCounting = g && g.phase === 'play' && g.dur ? timeLeft(g) > g.dur : null;
   } else {
     html = VIEWS[screen]();
   }
   app.innerHTML = html;
+  if (ctxForMount && state.game && MODES[state.game.mode].mount) MODES[state.game.mode].mount(state, app, ctxForMount);
   tickTimers();
   wake(!!(state && state.game));
 }
@@ -138,17 +155,20 @@ function lobby(c) {
   const card = (mode, emoji, title, sub) =>
     `<button class="mode" data-a="${act('mode', { mode })}"><span class="emoji">${emoji}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
   const km = s.knowme.rounds ? `Best ${s.knowme.best}/${knowme.ROUND} · Last ${s.knowme.last}/${knowme.ROUND}` : 'Not played yet';
+  const wv = s.wave && s.wave.rounds ? `Best ${s.wave.best}/${wave.MAX} · Last ${s.wave.last}/${wave.MAX}` : 'Not played yet';
   return `<div class="screen">
     <header class="lobby-head"><h1 class="logo">Us Two</h1><p>${n('h')} <span class="heart">♥</span> ${n('g')}</p></header>
     <div class="modes">
       ${card('describe', '🗣', 'Describe it', 'Describe the word, your partner guesses it')}
       ${card('knowme', '💞', 'Know Me', 'Answer the same. How in sync are you?')}
       ${card('guessme', '🤔', 'Guess Me', 'Guess your partner’s answer out loud')}
+      ${card('wave', '🌊', 'Wavelength', 'Give a clue, find the spot on the scale')}
     </div>
     <section class="scoreboard"><h3>This session</h3>
       <div class="sc-row"><span>🗣 Describe it</span><span>${n('h')} ${s.describe.h} · ${n('g')} ${s.describe.g}</span></div>
       <div class="sc-row"><span>💞 Know Me</span><span>${km}</span></div>
       <div class="sc-row"><span>🤔 Guess Me</span><span>${n('h')} ${s.guessme.h} · ${n('g')} ${s.guessme.g}</span></div>
+      <div class="sc-row"><span>🌊 Wavelength</span><span>${wv}</span></div>
     </section>
     <div class="grow"></div>
     <div class="foot"><span>Room ${esc(code)}</span><button class="link" data-ui="share">Invite link</button><button class="link" data-ui="leave">Leave</button></div>
