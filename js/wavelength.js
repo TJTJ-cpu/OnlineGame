@@ -1,9 +1,11 @@
 // Wavelength (team): the clue-giver sees a hidden target on a scale and says a clue out loud;
 // the guesser drags a needle to where they think the clue belongs. Closer = more points.
 import { SCALES } from '../data/scales.js';
-import { esc, other, act, drawCard, top } from './util.js';
+import { esc, other, act, drawCard, shuffle, top } from './util.js';
 
-export const ROUND = 10;
+export const PER_SCALE = 4;              // each scale is played 4 times in a row, with a different target each time
+export const SCALES_PER_GAME = 3;
+export const ROUND = PER_SCALE * SCALES_PER_GAME;   // 12 rounds
 export const MAX = ROUND * 4;
 // Scoring bands: distance from the target (on a 0-100 scale) -> points.
 const BANDS = [[4, 4], [10, 3], [17, 2]];
@@ -19,9 +21,13 @@ export function start(state, who) {
 }
 
 function next(state, g) {
-  const [l, r] = SCALES[drawCard(state, 'scales', SCALES.length)].split('|');
-  g.scale = { l, r };
-  g.target = 4 + Math.floor(Math.random() * 93);   // 4..96
+  if (g.i % PER_SCALE === 0) {
+    const [l, r] = SCALES[drawCard(state, 'scales', SCALES.length)].split('|');
+    g.scale = { l, r };
+    // One target in each quarter of the scale (random order), so the 4 clues have to be different.
+    g.targets = shuffle([0, 1, 2, 3]).map((q) => 4 + q * 23 + Math.floor(Math.random() * 23));   // 4..95
+  }
+  g.target = g.targets[g.i % PER_SCALE];
   g.needle = 50;
   g.pts = null;
 }
@@ -75,12 +81,12 @@ function scale(g, { showTarget, draggable }) {
 
 export function view(state, c) {
   const g = state.game;
-  const scoreLine = `<div class="wl-score">🌊 Team score <b>${g.score}</b></div>`;
 
   if (g.phase === 'done') {
     const s = g.score;
-    const msg = s >= 36 ? 'Same brain 🧠💞' : s >= 28 ? 'Same wavelength 🌊💞' : s >= 20 ? 'Pretty close 💕'
-      : s >= 12 ? 'Getting there 📡' : 'Different planets 🪐😂';
+    const f = s / MAX;
+    const msg = f >= 0.9 ? 'Same brain 🧠💞' : f >= 0.7 ? 'Same wavelength 🌊💞' : f >= 0.5 ? 'Pretty close 💕'
+      : f >= 0.3 ? 'Getting there 📡' : 'Different planets 🪐😂';
     return `<div class="screen">${top('Wavelength')}
       <div class="center-block grow-center"><div class="kicker">Team score</div>
       <div class="huge">${s}/${MAX}</div><p class="big-msg">${msg}</p></div>
@@ -89,14 +95,16 @@ export function view(state, c) {
     </div>`;
   }
 
-  const head = `${top('Wavelength', `${g.i + 1}/${ROUND}`)}${scoreLine}`;
+  const sc = Math.floor(g.i / PER_SCALE) + 1, turn = (g.i % PER_SCALE) + 1;
+  const head = `${top('Wavelength', `${g.i + 1}/${ROUND}`)}
+    <div class="wl-score">Scale ${sc}/${SCALES_PER_GAME} · Clue ${turn}/${PER_SCALE} · 🌊 Team score <b>${g.score}</b></div>`;
 
   if (g.phase === 'reveal') {
     return `<div class="screen">${head}
       <div class="verdict ${g.pts ? 'good' : 'bad'}">${VERDICT[g.pts]}</div>
       ${scale(g, { showTarget: true })}
       <div class="grow"></div>
-      <button class="primary" data-a="${act('wnext')}">${g.i + 1 >= ROUND ? 'See result' : 'Next round'}</button>
+      <button class="primary" data-a="${act('wnext')}">${g.i + 1 >= ROUND ? 'See result' : (g.i + 1) % PER_SCALE === 0 ? 'Next scale ▶' : 'Next clue, same scale'}</button>
     </div>`;
   }
 
@@ -132,7 +140,7 @@ export function mount(state, root, c) {
   if (lock) lock.addEventListener('click', () => c.dispatch({ type: 'wlock', v: state.game.needle }));
   if (!track) return;
   const needle = track.querySelector('.wl-needle');
-  let dragging = false, lastSent = 0;
+  let dragging = false, lastSent = 0, trailing = null;
   const set = (e) => {
     const r = track.getBoundingClientRect();
     const v = clamp(((e.clientX - r.left) / r.width) * 100);
@@ -140,6 +148,9 @@ export function mount(state, root, c) {
     state.game.needle = v;
     const now = Date.now();
     if (now - lastSent > 50) { lastSent = now; c.quiet({ type: 'wmove', v }); }
+    // Always send the latest position shortly after the finger stops moving.
+    clearTimeout(trailing);
+    trailing = setTimeout(() => { lastSent = Date.now(); c.quiet({ type: 'wmove', v: state.game.needle }); }, 80);
   };
   track.addEventListener('pointerdown', (e) => { dragging = true; track.setPointerCapture(e.pointerId); set(e); });
   track.addEventListener('pointermove', (e) => { if (dragging) set(e); });
