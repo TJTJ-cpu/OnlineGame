@@ -10,6 +10,7 @@ import * as guessme from './guessme.js';
 const MODES = { describe, knowme, guessme };
 const SESSION_KEY = 'ustwo-session';
 const NAME_KEY = 'ustwo-name';
+const DECKS_KEY = 'ustwo-decks';   // which words/questions are still unseen, kept across sessions
 const app = document.getElementById('app');
 const net = new Net();
 
@@ -31,15 +32,20 @@ const myName = () => localStorage.getItem(NAME_KEY) || 'Partner';
 function newState(hostName) {
   return {
     players: { h: hostName, g: null },
-    settings: { duration: 60, difficulty: 'easy' },
+    settings: { duration: 60, category: 'mix' },
     scores: { describe: { h: 0, g: 0 }, guessme: { h: 0, g: 0 }, knowme: { rounds: 0, best: null, last: null } },
     game: null,
-    decks: {},
+    decks: loadDecks(),
   };
 }
 
 // ---------- state sync
+function loadDecks() {
+  try { return JSON.parse(localStorage.getItem(DECKS_KEY)) || {}; } catch { return {}; }
+}
+
 function save() {
+  if (me === 'h' && state) { try { localStorage.setItem(DECKS_KEY, JSON.stringify(state.decks || {})); } catch {} }
   const data = { role: me, code };
   if (me === 'h') data.state = state;
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
@@ -131,11 +137,11 @@ function lobby(c) {
   const s = state.scores, n = c.name;
   const card = (mode, emoji, title, sub) =>
     `<button class="mode" data-a="${act('mode', { mode })}"><span class="emoji">${emoji}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
-  const km = s.knowme.rounds ? `best ${s.knowme.best}/${knowme.ROUND} · last ${s.knowme.last}/${knowme.ROUND}` : 'not played yet';
+  const km = s.knowme.rounds ? `Best ${s.knowme.best}/${knowme.ROUND} · Last ${s.knowme.last}/${knowme.ROUND}` : 'Not played yet';
   return `<div class="screen">
     <header class="lobby-head"><h1 class="logo">Us Two</h1><p>${n('h')} <span class="heart">♥</span> ${n('g')}</p></header>
     <div class="modes">
-      ${card('describe', '🗣', 'Describe it', 'Get them to say the word, without the banned ones')}
+      ${card('describe', '🗣', 'Describe it', 'Describe the word, your partner guesses it')}
       ${card('knowme', '💞', 'Know Me', 'Answer the same. How in sync are you?')}
       ${card('guessme', '🤔', 'Guess Me', 'Guess your partner’s answer out loud')}
     </div>

@@ -14,11 +14,14 @@ export function shuffle(a) {
   return a;
 }
 
-// Draw a random index from a deck kept in the shared state, so nothing repeats until the deck runs out.
+// Draw a random index from a deck kept in the state (and saved on the host phone between sessions),
+// so nothing repeats until every card has been seen. The size is part of the key, so adding
+// new content starts a fresh deck.
 export function drawCard(state, key, size) {
   state.decks ||= {};
-  let deck = state.decks[key];
-  if (!deck || !deck.length) deck = state.decks[key] = shuffle([...Array(size).keys()]);
+  const k = `${key}:${size}`;
+  let deck = state.decks[k];
+  if (!deck || !deck.length) deck = state.decks[k] = shuffle([...Array(size).keys()]);
   return deck.pop();
 }
 

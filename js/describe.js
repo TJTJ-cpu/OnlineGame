@@ -1,20 +1,25 @@
-// Describe it: describe the word without saying it or the banned words; partner guesses out loud.
-import { WORDS } from '../data/words.js';
+// Describe it: describe the word (in any language) without saying it; partner guesses the English word out loud.
+import { CATEGORIES, EXTRA } from '../data/words.js';
 import { esc, other, act, drawCard, top } from './util.js';
 
 const COUNTDOWN = 3000;
 const TIMES = [[60, '1:00'], [90, '1:30'], [120, '2:00']];
-const LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
-const ICON = { got: '✅', skip: '⏭', buzz: '🚨' };
+// Word pools: each entry is [word, category label]. Mix = every category + general extras.
+const POOLS = {};
+for (const c of CATEGORIES) POOLS[c.id] = c.words.map((w) => [w, `${c.emoji} ${c.label}`]);
+POOLS.mix = [...CATEGORIES.flatMap((c) => POOLS[c.id]), ...EXTRA.map((w) => [w, ''])];
+const CHOICES = [...CATEGORIES.map((c) => [c.id, `${c.emoji} ${c.label}`]), ['mix', '🎲 Mix']];
+const ICON = { got: '✅', skip: '⏭' };
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 
 export function start(state, who) {
   return { mode: 'describe', phase: 'setup', describer: who, results: [] };
 }
 
 function nextCard(state, g) {
-  const list = WORDS[g.difficulty];
-  const [word, banned] = list[drawCard(state, 'words-' + g.difficulty, list.length)].split('|');
-  g.card = { word, banned: banned.split(',') };
+  const pool = POOLS[g.category] || POOLS.mix;
+  const [word, cat] = pool[drawCard(state, 'words-' + (POOLS[g.category] ? g.category : 'mix'), pool.length)];
+  g.card = { word: cap(word), cat: g.category === 'mix' ? cat : '' };
 }
 
 export function apply(state, a, who) {
@@ -24,7 +29,7 @@ export function apply(state, a, who) {
     case 'dset':
       if (!idle) return;
       if (TIMES.some(([v]) => v === a.duration)) s.duration = a.duration;
-      if (WORDS[a.difficulty]) s.difficulty = a.difficulty;
+      if (POOLS[a.category]) s.category = a.category;
       break;
     case 'dswap':
       if (g.phase === 'setup') g.describer = other(g.describer);
@@ -36,17 +41,16 @@ export function apply(state, a, who) {
       if (!idle) return;
       if (g.phase === 'turnEnd') g.describer = other(g.describer);
       g.phase = 'play';
-      g.difficulty = s.difficulty;
+      g.category = POOLS[s.category] ? s.category : 'mix';
       g.dur = s.duration * 1000;
       g.endsAt = Date.now() + COUNTDOWN + g.dur;
       g.results = [];
       nextCard(state, g);
       break;
-    case 'dgot': case 'dskip': case 'dbuzz': {
+    case 'dgot': case 'dskip': {
       const now = Date.now();
       if (g.phase !== 'play' || now < g.endsAt - g.dur || now >= g.endsAt) return;
-      // Only the describer marks got/skip; only the guesser can buzz.
-      if ((a.type === 'dbuzz') === (who === g.describer)) return;
+      if (who !== g.describer) return;   // only the describer marks got / skip
       const res = a.type.slice(1);
       g.results.push({ word: g.card.word, res });
       if (res === 'got') state.scores.describe[g.describer]++;
@@ -79,11 +83,11 @@ function setupView(state, c) {
   const opt = (key, val, label, cur) =>
     `<button class="${cur === val ? 'on' : ''}" data-a="${act('dset', { [key]: val })}">${label}</button>`;
   return `<div class="screen">${top('Describe it')}
-    <p class="hint">Get your partner to say the word, but don't say the word itself or any of the banned words. They guess out loud.</p>
+    <p class="hint">Describe the word in any language, without saying it. Your partner guesses the English word out loud.</p>
     <div class="label">Time per turn</div>
     <div class="seg">${TIMES.map(([v, l]) => opt('duration', v, l, s.duration)).join('')}</div>
-    <div class="label">Words</div>
-    <div class="seg">${LEVELS.map(([v, l]) => opt('difficulty', v, l, s.difficulty)).join('')}</div>
+    <div class="label">Category</div>
+    <div class="seg cats">${CHOICES.map(([v, l]) => opt('category', v, l, s.category || 'mix')).join('')}</div>
     <div class="who"><span><b>${c.name(g.describer)}</b> describes first</span><button class="link" data-a="${act('dswap')}">Swap</button></div>
     <div class="grow"></div>
     <button class="primary" data-a="${act('dstart')}">Start</button>
@@ -107,9 +111,7 @@ function playView(state, c) {
   if (iDescribe) {
     return `<div class="screen">${top('Describe it')}${hud}
       <div class="card">
-        <div class="word">${esc(g.card.word)}</div>
-        <div class="label">Don't say</div>
-        <div class="banned">${g.card.banned.map((b) => `<span>${esc(b)}</span>`).join('')}</div>
+        ${g.card.cat ? `<div class="cat">${esc(g.card.cat)}</div>` : ''}<div class="word">${esc(g.card.word)}</div>
       </div>
       <div class="grow"></div>
       <div class="btns2">
@@ -123,7 +125,6 @@ function playView(state, c) {
   return `<div class="screen">${top('Describe it')}${hud}
     <div class="guess-msg"><div class="emoji">🗣</div><h2>Guess out loud!</h2><p>${c.name(g.describer)} is describing</p></div>
     <div class="last">${last ? `Last word: ${ICON[last.res]} ${esc(last.word)}` : '&nbsp;'}</div>
-    <button class="big buzz" data-a="${act('dbuzz')}">🚨 They said a banned word!</button>
   </div>`;
 }
 
@@ -139,6 +140,6 @@ function endView(state, c) {
     <div class="totals">Session total: ${c.name('h')} ${sc.h} · ${c.name('g')} ${sc.g}</div>
     <div class="grow"></div>
     <button class="primary" data-a="${act('dstart')}">Next: ${c.name(other(d))} describes ▶</button>
-    <button class="link" data-a="${act('dsettings')}">Change time or words</button>
+    <button class="link" data-a="${act('dsettings')}">Change time or category</button>
   </div>`;
 }

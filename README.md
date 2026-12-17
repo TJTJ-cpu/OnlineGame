@@ -2,7 +2,7 @@
 
 Little games for two people to play on their phones while on a (video) call.
 
-- **Describe it**: describe the word without saying it or the 3 banned words; your partner guesses out loud. Timed turns (1:00 / 1:30 / 2:00), Easy / Medium / Hard words.
+- **Describe it**: describe the word in any language without saying it; your partner guesses the English word out loud. Timed turns (1:00 / 1:30 / 2:00); categories Food, Animals, Around the house, Feelings, Sports, or Mix (1,000+ words).
 - **Know Me**: a question about one of you; you both answer secretly (Yes/No or This-or-That) and see if you match. 10 questions, team score.
 - **Guess Me**: a question about one of you; the other guesses out loud and the one asked taps Correct or Wrong. 10 questions.
 

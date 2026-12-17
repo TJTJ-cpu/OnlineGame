@@ -86,6 +86,7 @@ input:focus { border-color: var(--accent); }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .seg button { background: var(--card); padding: 12px 6px; }
 .seg .on { background: var(--accent); font-weight: 700; }
+.seg.cats button { font-size: .9rem; line-height: 1.2; min-height: 58px; }
 .who { display: flex; justify-content: space-between; align-items: center; background: var(--card); border-radius: var(--r); padding: 6px 8px 6px 16px; }
 .big { min-height: 76px; font-size: 1.2rem; font-weight: 700; }
 .btns2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
@@ -93,18 +94,15 @@ input:focus { border-color: var(--accent); }
 .ok { background: var(--ok); color: #06251a; }
 .wrong { background: var(--bad); color: #fff; }
 .skip { background: var(--card2); }
-.buzz { background: var(--bad); color: #fff; width: 100%; }
 .choice { background: var(--card2); min-height: 92px; }
 
 /* describe it */
 .hud { display: flex; justify-content: space-between; align-items: center; font-size: 1.3rem; font-weight: 700; }
 .timer { font-size: 2.4rem; font-variant-numeric: tabular-nums; }
 .timer.low { color: var(--bad); animation: pulse 1s infinite; }
-.card { background: #fff; color: #1a1220; border-radius: 24px; padding: 28px 18px; text-align: center; box-shadow: 0 10px 30px #0006; }
-.word { font-size: 2.4rem; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
-.card .label { color: #8a7a99; margin-top: 18px; }
-.banned { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
-.banned span { background: #ffe3ea; color: #c2185b; padding: 4px 12px; border-radius: 99px; font-weight: 600; }
+.card { background: #fff; color: #1a1220; border-radius: 24px; padding: 44px 18px; text-align: center; box-shadow: 0 10px 30px #0006; }
+.cat { color: #8a7a99; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.word { font-size: 2.8rem; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
 .countdown { text-align: center; margin: auto 0; }
 .countdown div { font-size: 6rem; font-weight: 800; color: var(--accent); line-height: 1; }
 .guess-msg { text-align: center; margin: auto 0; }
