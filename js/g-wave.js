@@ -14,24 +14,34 @@ const pointsFor = (d) => (BANDS.find(([w]) => d <= w) || [0, 0])[1];
 // updates don't reset it).
 let local = { key: null, v: 50 };
 
+// One scale per lap: everyone gives one clue on the same scale (each with their own target),
+// then the next lap brings a new scale. Small groups play 2 scales, bigger groups 1.
 export function start(state) {
   const order = shuffle(onlineIds(state));
-  // Everyone gives a clue; small groups go around twice. 6 to 10 rounds.
-  const g = { mode: 'gw', i: 0, order, rounds: order.length <= 4 ? order.length * 2 : order.length, total: {} };
+  const laps = order.length <= 4 ? 2 : 1;
+  const g = { mode: 'gw', i: 0, order, laps, rounds: order.length * laps, lap: -1, total: {} };
   for (const id of order) g.total[id] = 0;
   next(state, g);
   return g;
 }
 
 function next(state, g) {
-  // The next clue-giver in the circle who is still here.
-  let giver = g.order[g.i % g.order.length];
-  for (let k = 0; k < g.order.length && !present(state, [giver]).length; k++) giver = g.order[(g.i + k + 1) % g.order.length];
-  g.giver = giver;
-  const [l, r] = SCALES[drawCard(state, 'scales', SCALES.length)].split('|');
-  g.scale = { l, r };
-  g.target = 4 + Math.floor(Math.random() * 92);   // 4..95
-  g.ids = onlineIds(state).filter((id) => id !== giver);   // guessers this round
+  const per = g.order.length;
+  // Skip the turn of anyone who has left the room.
+  while (g.i < g.rounds - 1 && !present(state, [g.order[g.i % per]]).length) g.i++;
+  const lap = Math.floor(g.i / per);
+  if (lap !== g.lap) {
+    g.lap = lap;
+    const [l, r] = SCALES[drawCard(state, 'scales', SCALES.length)].split('|');
+    g.scale = { l, r };
+    // Spread the lap's targets over the whole scale (one per slice, random order),
+    // so each person's clue lands somewhere different.
+    const w = 92 / per;
+    g.targets = shuffle([...Array(per).keys()].map((k) => 4 + Math.floor(k * w + Math.random() * w)));   // 4..95
+  }
+  g.giver = g.order[g.i % per];
+  g.target = g.targets[g.i % per];
+  g.ids = onlineIds(state).filter((id) => id !== g.giver);   // guessers this round
   g.locks = {};
   g.pts = null;
   g.phase = 'clue';
@@ -105,7 +115,9 @@ export function view(state, c) {
     </div>`;
   }
 
-  const head = `${gtop('Wavelength', `${g.i + 1}/${g.rounds}`)}`;
+  const per = g.order.length;
+  const head = `${gtop('Wavelength', `${g.i + 1}/${g.rounds}`)}
+    <div class="wl-score">Scale ${g.lap + 1}/${g.laps} · Clue ${(g.i % per) + 1}/${per}</div>`;
 
   if (g.phase === 'reveal') {
     const ids = Object.keys(g.locks).sort((a, b) => g.pts[b] - g.pts[a]);
@@ -118,7 +130,7 @@ export function view(state, c) {
       ${drink}
       <div class="scorecard">${rows}</div>
       <div class="grow"></div>
-      <button class="primary" data-a="${act('gwnext')}">${g.i + 1 >= g.rounds ? 'See results' : 'Next round'}</button>
+      <button class="primary" data-a="${act('gwnext')}">${g.i + 1 >= g.rounds ? 'See results' : (g.i + 1) % per === 0 ? 'Next scale ▶' : 'Next clue, same scale'}</button>
     </div>`;
   }
 

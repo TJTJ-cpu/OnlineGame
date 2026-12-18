@@ -16,7 +16,7 @@ https://tjtj-cpu.github.io/OnlineGame/
 Made for drinking: the games say who drinks. About 1 question in 5 is a spicy (18+) one.
 
 - **Most Likely**: "Who is most likely to …?" Everyone votes for a player; the votes show as bars. 10 questions.
-- **Wavelength**: one clue-giver, everyone else drags their own needle and locks in. Guessers score 4/3/2/0 by distance; the clue-giver gets half the guessers' average. Everyone gives a clue (small groups go around twice).
+- **Wavelength**: one clue-giver, everyone else drags their own needle and locks in. Guessers score 4/3/2/0 by distance; the clue-giver gets half the guessers' average. Each scale stays for a full lap so everyone gives one clue on the same scale, then a new scale (3–4 players play 2 scales, 5+ play 1).
 - **Imposter**: everyone sees the same secret word except the imposter, who only sees the category. Say one-word clues out loud, then vote. A caught imposter gets one guess at the word.
 - **Never Have I Ever**: everyone taps 🍺 I have or 😇 Never, then the answers are revealed. 15 statements.
 - **Kings Cup**: take turns drawing from one deck; each card shows its rule. Tracks Kings drawn (4th King ends it), the Question Master, mates and custom rules. 📖 Rules button.
