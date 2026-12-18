@@ -37,7 +37,7 @@ function newState(hostName) {
   return {
     players: { h: hostName, g: null },
     settings: { duration: 60, category: 'mix' },
-    scores: { describe: { h: 0, g: 0 }, guessme: { h: 0, g: 0 }, knowme: { rounds: 0, best: null, last: null }, wave: { rounds: 0, best: null, last: null }, lineup: { rounds: 0, best: null, last: null }, dice: { h: 0, g: 0 } },
+    scores: { describe: { h: 0, g: 0 }, guessme: { h: 0, g: 0 }, knowme: { rounds: 0, best: null, last: null }, wave: { rounds: 0, best: null, last: null }, lineup: { rounds: 0, best: null, last: null } },
     game: null,
     decks: loadDecks(),
   };
@@ -170,7 +170,7 @@ function lobby(c) {
       ${card('guessme', '🤔', 'Guess Me', 'Guess your partner’s answer out loud')}
       ${card('wave', '🌊', 'Wavelength', 'Give a clue, find the spot on the scale')}
       ${card('lineup', '🔢', 'Line Up', 'Describe your secret numbers, play them in order')}
-      ${card('dice', '🎲', 'Liar’s Dice 吹牛', 'Bid on both your dice. Bluff, or call 开!')}
+      ${card('dice', '🎲', 'Liar’s Dice 吹牛', 'Roll, bid out loud, call 开 to reveal')}
     </div>
     <section class="scoreboard"><h3>This session</h3>
       <div class="sc-row"><span>🗣 Describe it</span><span>${n('h')} ${s.describe.h} · ${n('g')} ${s.describe.g}</span></div>
@@ -178,7 +178,6 @@ function lobby(c) {
       <div class="sc-row"><span>🤔 Guess Me</span><span>${n('h')} ${s.guessme.h} · ${n('g')} ${s.guessme.g}</span></div>
       <div class="sc-row"><span>🌊 Wavelength</span><span>${wv}</span></div>
       <div class="sc-row"><span>🔢 Line Up</span><span>${lu}</span></div>
-      <div class="sc-row"><span>🎲 Liar’s Dice</span><span>${s.dice ? `${n('h')} ${s.dice.h} · ${n('g')} ${s.dice.g}` : 'Not played yet'}</span></div>
     </section>
     <div class="grow"></div>
     <div class="foot"><span>Room ${esc(code)} · v${APP_VERSION}</span><button class="link" data-ui="leave">Leave</button></div>

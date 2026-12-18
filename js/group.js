@@ -22,7 +22,7 @@ const MENU = [
   ['lu', '🔢', 'Line Up', 'Describe your secret numbers, play them in order'],
   ['imp', '🕵️', 'Imposter', 'One of you doesn’t know the secret word'],
   ['nh', '🙋', 'Never Have I Ever', 'Tap “I have” or “Never”, then reveal'],
-  ['ld', '🎲', 'Liar’s Dice 吹牛', 'Bid on everyone’s dice. Bluff, or call 开!'],
+  ['ld', '🎲', 'Liar’s Dice 吹牛', 'Roll, bid out loud, call 开 to reveal'],
   ['kc', '👑', 'Kings Cup', 'Draw a card, follow the rule'],
   ['dk', '🃏', 'Deck of Cards', 'A shared deck for your own games'],
 ];
