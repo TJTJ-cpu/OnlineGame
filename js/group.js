@@ -2,7 +2,7 @@
 // One phone hosts and owns the game state; every other phone sends its taps to the host
 // and gets the full state back after each change.
 import { GroupNet } from './groupnet.js';
-import { esc, act, APP_VERSION } from './util.js';
+import { esc, act, APP_VERSION, roomCode, shareInvite } from './util.js';
 import { MAX_PLAYERS, player, onlineIds, colorOf } from './party.js';
 import * as ml from './g-mostlikely.js';
 import * as gw from './g-wave.js';
@@ -218,7 +218,7 @@ function lobby() {
   };
   return `<div class="screen">
     <header class="lobby-head"><h1 class="logo">Us All</h1></header>
-    <div class="roomcode">Room Code: <b>${esc(code)}</b></div>
+    ${roomCode(code)}
     <p class="label center-text">Players ${state.players.length}/${MAX_PLAYERS}</p>
     <div class="chips">${chips}</div>
     <div class="modes">${MENU.map(card).join('')}</div>
@@ -333,6 +333,7 @@ async function ui(action) {
     case 'join-invite': if (readName()) await startGuest(inviteCode); break;
     case 'forget-invite': inviteCode = ''; history.replaceState(null, '', location.pathname); render(); break;
     case 'chooser': location.href = location.pathname; break;
+    case 'share': shareInvite('all', code, 'Us All'); break;
     case 'leave': case 'home': leave(); break;
   }
 }

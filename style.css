@@ -270,4 +270,5 @@ body.all .banner { color: #2a2200; }
 /* room code box (both modes) */
 .roomcode { text-align: center; background: var(--card); border-radius: var(--r); padding: 12px 16px; font-size: 1.1rem; color: var(--mute); }
 .roomcode b { display: block; font-size: 2.6rem; letter-spacing: .25em; margin-right: -.25em; color: var(--accent2); line-height: 1.15; }
+.roomcode .invite { display: block; margin: 6px auto 0; background: none; border: 0; padding: 4px 8px; font-size: .85rem; font-weight: 500; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .deck-tap:disabled { opacity: 1; cursor: default; }

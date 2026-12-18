@@ -2,7 +2,7 @@
 // The host phone owns the game state: it applies every action (its own and the guest's)
 // and sends the full state to the guest after each change.
 import { Net } from './net.js';
-import { esc, other, act, APP_VERSION } from './util.js';
+import { esc, other, act, APP_VERSION, roomCode, shareInvite } from './util.js';
 import * as describe from './describe.js';
 import * as knowme from './knowme.js';
 import * as guessme from './guessme.js';
@@ -200,7 +200,7 @@ const VIEWS = {
   busy: () => `<div class="screen center"><div class="spinner"></div><p class="tag">${esc(busyText)}</p>
     <button class="link" data-ui="leave">Cancel</button></div>`,
   waiting: () => `<div class="screen center">
-    <div class="roomcode">Room Code: <b>${esc(code)}</b></div>
+    ${roomCode(code)}
     <p class="tag pulse">Waiting for your partner to join…</p>
     <button class="link" data-ui="leave">Cancel</button></div>`,
   gone: () => `<div class="screen center"><div class="huge">😕</div><p>${esc(goneText)}</p>
@@ -278,6 +278,7 @@ async function ui(action) {
     case 'join-invite': if (readName()) await startGuest(inviteCode); break;
     case 'forget-invite': inviteCode = ''; history.replaceState(null, '', location.pathname); render(); break;
     case 'chooser': location.href = location.pathname; break;
+    case 'share': shareInvite('room', code, 'Us Two'); break;
     case 'leave': case 'home': leave(); break;
   }
 }

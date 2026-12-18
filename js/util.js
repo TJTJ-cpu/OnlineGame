@@ -1,5 +1,5 @@
 // Shown in the lobby; bump on every update so you can check every phone has the newest version.
-export const APP_VERSION = '2.2';
+export const APP_VERSION = '2.3';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,6 +30,28 @@ export function drawCard(state, key, size) {
 
 // Fill {n}/{p} placeholders with names (escaped, highlighted).
 export const fill = (text, vars) => esc(text).replace(/\{(\w)\}/g, (_, k) => `<b>${esc(vars[k])}</b>`);
+
+// Room code box with a small invite-link button under the code.
+export const roomCode = (code) => `<div class="roomcode">Room Code: <b>${esc(code)}</b>
+  <button class="invite" data-ui="share">🔗 Share invite link</button></div>`;
+
+// Share a link that opens straight into the room (param: 'room' for Us Two, 'all' for Us All).
+export async function shareInvite(param, code, title) {
+  const url = `${location.origin}${location.pathname}?${param}=${code}`;
+  try {
+    if (navigator.share) { await navigator.share({ title, text: `Join my room: ${code}`, url }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Invite link copied!'); }
+  catch { prompt('Copy this link and send it:', url); }
+}
+
+function toast(text) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = text;
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2000);
+}
 
 export const top = (title, right = '') =>
   `<header class="top"><button class="back" data-a="${act('lobby')}">‹ Lobby</button><h2>${title}</h2><span class="top-r">${right}</span></header>`;
