@@ -7,8 +7,10 @@ import * as describe from './describe.js';
 import * as knowme from './knowme.js';
 import * as guessme from './guessme.js';
 import * as wave from './wavelength.js';
+import * as lineup from './lineup.js';
+import * as dice from './dice.js';
 
-const MODES = { describe, knowme, guessme, wave };
+const MODES = { describe, knowme, guessme, wave, lineup, dice };
 const SESSION_KEY = 'ustwo-session';
 const NAME_KEY = 'ustwo-name';
 const DECKS_KEY = 'ustwo-decks';   // which words/questions are still unseen, kept across sessions
@@ -35,7 +37,7 @@ function newState(hostName) {
   return {
     players: { h: hostName, g: null },
     settings: { duration: 60, category: 'mix' },
-    scores: { describe: { h: 0, g: 0 }, guessme: { h: 0, g: 0 }, knowme: { rounds: 0, best: null, last: null }, wave: { rounds: 0, best: null, last: null } },
+    scores: { describe: { h: 0, g: 0 }, guessme: { h: 0, g: 0 }, knowme: { rounds: 0, best: null, last: null }, wave: { rounds: 0, best: null, last: null }, lineup: { rounds: 0, best: null, last: null }, dice: { h: 0, g: 0 } },
     game: null,
     decks: loadDecks(),
   };
@@ -158,6 +160,8 @@ function lobby(c) {
     `<button class="mode" data-a="${act('mode', { mode })}"><span class="emoji">${emoji}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
   const km = s.knowme.rounds ? `Best ${s.knowme.best}/${knowme.ROUND} · Last ${s.knowme.last}/${knowme.ROUND}` : 'Not played yet';
   const wv = s.wave && s.wave.rounds ? `Best ${s.wave.best}/${wave.MAX} · Last ${s.wave.last}/${wave.MAX}` : 'Not played yet';
+  const L = lineup.LEVELS.length;
+  const lu = s.lineup && s.lineup.rounds ? `Best ${s.lineup.best}/${L} levels · Last ${s.lineup.last}/${L}` : 'Not played yet';
   return `<div class="screen">
     <header class="lobby-head"><h1 class="logo">Us Two</h1><p>${n('h')} <span class="heart">♥</span> ${n('g')}</p></header>
     <div class="modes">
@@ -165,12 +169,16 @@ function lobby(c) {
       ${card('knowme', '💞', 'Know Me', 'Answer the same. How in sync are you?')}
       ${card('guessme', '🤔', 'Guess Me', 'Guess your partner’s answer out loud')}
       ${card('wave', '🌊', 'Wavelength', 'Give a clue, find the spot on the scale')}
+      ${card('lineup', '🔢', 'Line Up', 'Describe your secret numbers, play them in order')}
+      ${card('dice', '🎲', 'Liar’s Dice 吹牛', 'Bid on both your dice. Bluff, or call 开!')}
     </div>
     <section class="scoreboard"><h3>This session</h3>
       <div class="sc-row"><span>🗣 Describe it</span><span>${n('h')} ${s.describe.h} · ${n('g')} ${s.describe.g}</span></div>
       <div class="sc-row"><span>💞 Know Me</span><span>${km}</span></div>
       <div class="sc-row"><span>🤔 Guess Me</span><span>${n('h')} ${s.guessme.h} · ${n('g')} ${s.guessme.g}</span></div>
       <div class="sc-row"><span>🌊 Wavelength</span><span>${wv}</span></div>
+      <div class="sc-row"><span>🔢 Line Up</span><span>${lu}</span></div>
+      <div class="sc-row"><span>🎲 Liar’s Dice</span><span>${s.dice ? `${n('h')} ${s.dice.h} · ${n('g')} ${s.dice.g}` : 'Not played yet'}</span></div>
     </section>
     <div class="grow"></div>
     <div class="foot"><span>Room ${esc(code)} · v${APP_VERSION}</span><button class="link" data-ui="leave">Leave</button></div>
@@ -286,6 +294,7 @@ async function ui(action) {
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-a],[data-ui]');
   if (!el || el.disabled) return;
+  if (el.dataset.confirm && !confirm(el.dataset.confirm)) return;
   if (el.dataset.ui) ui(el.dataset.ui);
   else { try { dispatch(JSON.parse(el.dataset.a)); } catch (err) { console.error(err); } }
 });

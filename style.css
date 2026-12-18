@@ -272,3 +272,72 @@ body.all .banner { color: #2a2200; }
 .roomcode b { display: block; font-size: 2.6rem; letter-spacing: .25em; margin-right: -.25em; color: var(--accent2); line-height: 1.15; }
 .roomcode .invite { display: block; margin: 6px auto 0; background: none; border: 0; padding: 4px 8px; font-size: .85rem; font-weight: 500; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .deck-tap:disabled { opacity: 1; cursor: default; }
+
+/* Line Up */
+.lu-bar { display: flex; justify-content: space-between; align-items: center; color: var(--mute); }
+.lu-bar b { color: var(--ink); }
+.lu-scale { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; background: var(--card); border-radius: var(--r); padding: 12px 14px; font-weight: 700; }
+.lu-scale > div:last-child { text-align: right; }
+.lu-scale small { display: block; color: var(--mute); font-weight: 400; font-size: .8rem; }
+.lu-scale i { width: 40px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--mute), var(--accent)); }
+.lu-pile { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lu-pile.empty { color: var(--mute); border: 2px dashed var(--card2); border-radius: var(--r); padding: 18px; }
+.lu-card { width: 58px; padding: 8px 4px; border-radius: 12px; background: #fff; color: #1a1220; text-align: center; border-bottom: 5px solid var(--c, var(--accent)); }
+.lu-card b { display: block; font-size: 1.5rem; line-height: 1.1; }
+.lu-card small { display: block; font-size: .7rem; color: #6b5a7a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lu-card.miss { opacity: .55; text-decoration: line-through; border-bottom-color: var(--bad); }
+.lu-hand { display: flex; justify-content: center; gap: 10px; }
+.lu-hand .lu-card { width: 72px; padding: 14px 4px; }
+.lu-hand .lu-card b { font-size: 2rem; }
+.lu-hand .lu-card.next { box-shadow: 0 0 0 3px var(--accent); }
+.lu-hold { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+/* Liar's Dice */
+.die { display: inline-grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 48px; height: 48px; padding: 7px; background: #fff; border-radius: 11px; vertical-align: middle; box-shadow: 0 3px 8px #0005; }
+.die i { width: 9px; height: 9px; border-radius: 50%; background: #1a1220; place-self: center; }
+.die.f1 i, .die.f4 i { background: #d62839; }   /* red 1 and 4, like Chinese dice */
+.die.f1 i { width: 14px; height: 14px; }
+.die.sm { width: 24px; height: 24px; padding: 3px; border-radius: 6px; box-shadow: none; }
+.die.sm i { width: 4px; height: 4px; }
+.die.sm.f1 i { width: 7px; height: 7px; }
+.die.wild { box-shadow: 0 0 0 3px var(--accent2); }
+.die.hl { box-shadow: 0 0 0 2px var(--accent); }
+.die.dim { opacity: .3; }
+.zhai { display: inline-block; background: #d62839; color: #fff; font-weight: 800; border-radius: 6px; padding: 0 5px; margin-left: 3px; font-size: .85em; vertical-align: middle; }
+.ld-rules { margin: 0; padding-left: 20px; color: var(--mute); display: grid; gap: 6px; }
+.ld-rules b { color: var(--ink); }
+.ld-bid { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; background: var(--card); border-radius: var(--r); padding: 14px; }
+.ld-bid > b { font-size: 2.6rem; line-height: 1; }
+.ld-bid > span { color: var(--mute); font-size: 1.4rem; }
+.ld-bid small { flex-basis: 100%; text-align: center; color: var(--mute); }
+.ld-bid.empty { color: var(--mute); }
+.ld-log { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ld-log .pill { display: inline-flex; align-items: center; gap: 4px; }
+.pill.on { background: var(--accent); color: #10181c; font-weight: 700; }
+.ld-mine { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.ld-pick { display: grid; gap: 10px; }
+.ld-count { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.ld-count b { font-size: 2.2rem; min-width: 2ch; text-align: center; }
+.ld-count button { width: 54px; height: 54px; font-size: 1.6rem; background: var(--card2); }
+.ld-faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.ld-face { padding: 6px 0; background: var(--card); }
+.ld-face .die { width: 40px; height: 40px; padding: 6px; }
+.ld-face .die i { width: 7px; height: 7px; }
+.ld-face .die.f1 i { width: 11px; height: 11px; }
+.ld-face.sel { background: var(--accent); }
+.ld-face.dim .die { opacity: .35; }
+.ld-zhai { background: var(--card); color: var(--mute); padding: 10px; }
+.ld-zhai.on { background: #d62839; color: #fff; font-weight: 700; }
+.ld-open { background: #d62839; color: #fff; min-height: 58px; }
+.ld-reveal { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
+.ld-rows { display: grid; gap: 6px; }
+.ld-row { background: var(--card); border-radius: 12px; padding: 8px 10px; }
+.ld-row > span { display: block; font-size: .85rem; color: var(--mute); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ld-row > div { display: flex; gap: 4px; flex-wrap: wrap; }
+.ld-tally { background: var(--card); border-radius: 12px; padding: 6px 8px; display: grid; gap: 4px; }
+.ld-tl { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 8px; color: var(--mute); }
+.ld-tl b { min-width: 2.6ch; }
+.ld-tl.hl { background: #ffffff1a; color: var(--ink); }
+.ld-tl.hl b { color: var(--accent); }
+.ld-tl.sum { border-top: 1px solid #ffffff22; border-radius: 0; margin-top: 2px; padding-top: 6px; justify-content: space-between; font-size: .8rem; }
+.ld-tl.sum b { color: var(--accent); font-size: 1.2rem; }

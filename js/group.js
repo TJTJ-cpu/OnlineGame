@@ -10,13 +10,19 @@ import * as imp from './g-imposter.js';
 import * as nh from './g-never.js';
 import * as kc from './g-kings.js';
 import * as dk from './g-deck.js';
+import * as hs from './g-hotseat.js';
+import * as lu from './g-lineup.js';
+import * as ld from './g-dice.js';
 
-const GAMES = { ml, gw, imp, nh, kc, dk };
+const GAMES = { ml, gw, imp, nh, kc, dk, hs, lu, ld };
 const MENU = [
   ['ml', '👉', 'Most Likely', 'Who in the group is most likely to…? Vote!'],
+  ['hs', '🔥', 'Hot Seat', 'Who in the room really knows you?'],
   ['gw', '🌊', 'Wavelength', 'One clue, everyone finds the spot'],
+  ['lu', '🔢', 'Line Up', 'Describe your secret numbers, play them in order'],
   ['imp', '🕵️', 'Imposter', 'One of you doesn’t know the secret word'],
   ['nh', '🙋', 'Never Have I Ever', 'Tap “I have” or “Never”, then reveal'],
+  ['ld', '🎲', 'Liar’s Dice 吹牛', 'Bid on everyone’s dice. Bluff, or call 开!'],
   ['kc', '👑', 'Kings Cup', 'Draw a card, follow the rule'],
   ['dk', '🃏', 'Deck of Cards', 'A shared deck for your own games'],
 ];
@@ -229,11 +235,12 @@ function lobby() {
 }
 
 function scoreboard() {
-  const gws = state.scores.gw || {}, ims = state.scores.imp || {};
-  const ids = state.players.map((p) => p.id).filter((id) => gws[id] != null || ims[id] != null);
+  const gws = state.scores.gw || {}, ims = state.scores.imp || {}, hss = state.scores.hs || {};
+  const sum = (id) => (gws[id] || 0) + (ims[id] || 0) + (hss[id] || 0);
+  const ids = state.players.map((p) => p.id).filter((id) => gws[id] != null || ims[id] != null || hss[id] != null);
   if (!ids.length) return '';
-  ids.sort((a, b) => ((gws[b] || 0) + (ims[b] || 0)) - ((gws[a] || 0) + (ims[a] || 0)));
-  const rows = ids.map((id) => `<div class="sc-row"><span>${esc(player(state, id).name)}</span><span>🌊 ${gws[id] || 0} · 🕵️ ${ims[id] || 0}</span></div>`).join('');
+  ids.sort((a, b) => sum(b) - sum(a));
+  const rows = ids.map((id) => `<div class="sc-row"><span>${esc(player(state, id).name)}</span><span>🔥 ${hss[id] || 0} · 🌊 ${gws[id] || 0} · 🕵️ ${ims[id] || 0}</span></div>`).join('');
   return `<section class="scoreboard"><h3>This session</h3>${rows}</section>`;
 }
 
