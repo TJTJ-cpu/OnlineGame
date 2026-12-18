@@ -314,8 +314,10 @@ body.all .banner { color: #2a2200; }
 .ld-row > span { display: block; font-size: .85rem; color: var(--mute); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ld-row > div { display: flex; gap: 4px; flex-wrap: wrap; }
 .ld-tally { background: var(--card); border-radius: 12px; padding: 6px; display: grid; gap: 2px; }
-.ld-th, .ld-tl { display: grid; grid-template-columns: 26px 2.4ch 3ch; gap: 8px; align-items: center; padding: 4px 6px; }
-.ld-th small { color: var(--mute); font-size: .7rem; text-align: center; display: flex; align-items: center; gap: 2px; }
+.ld-th, .ld-tl { display: grid; grid-template-columns: 26px 3.2ch 4.2ch; gap: 8px; align-items: center; padding: 4px 6px; }
+.no1 .ld-tl { grid-template-columns: 26px 3.2ch; }
+.ld-th small { color: var(--mute); font-size: .7rem; text-align: center; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
+.ld-th small:last-child { color: var(--accent2); }
 .ld-th.sum { display: block; border-top: 1px solid #ffffff22; margin-top: 2px; text-align: center; font-size: .8rem; color: var(--mute); }
 .ld-tl { background: none; border-radius: 8px; min-height: 0; }
 .ld-tl b { font-size: 1.15rem; text-align: center; }

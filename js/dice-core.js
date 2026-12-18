@@ -49,16 +49,17 @@ export function revealHtml(g, name) {
   const ones = all.filter((x) => x === 1).length;
   const rows = g.ids.map((id) =>
     `<div class="ld-row"><span>${name(id)}</span><div>${g.roll[id].map((f) => die(f, 'sm')).join('')}</div></div>`).join('');
-  // How many of each face: on its own, and with the 1s added (for wild-1s bids).
+  // How many of each face: on its own, and (only if anyone rolled a 1) with the 1s added, for wild-1s bids.
   const faces = [1, 2, 3, 4, 5, 6].map((f) => {
     const n = all.filter((x) => x === f).length;
-    return `<button class="ld-tl" data-tf="${f}">${die(f, 'sm')}<b>${n}</b><em>${f === 1 ? '' : n + ones}</em></button>`;
+    return `<button class="ld-tl" data-tf="${f}">${die(f, 'sm')}<b>${n}</b>${ones ? `<em>${f === 1 ? '' : n + ones}</em>` : ''}</button>`;
   }).join('');
+  const th = ones ? `<div class="ld-th"><span></span><small>Only</small><small>With ${die(1, 'xs')}</small></div>` : '';
   return `<p class="hint center-text">${name(g.by)} revealed. Tap a face to light up those dice.</p>
     <div class="ld-reveal">
       <div class="ld-rows">${rows}</div>
-      <div class="ld-tally">
-        <div class="ld-th"><span></span><small>Only</small><small>+${die(1, 'xs')}</small></div>
+      <div class="ld-tally${ones ? '' : ' no1'}">
+        ${th}
         ${faces}
         <div class="ld-th sum"><span>${all.length} dice</span></div>
       </div>
