@@ -103,16 +103,16 @@ export function view(state, c) {
   const head = `${gtop('Kings Cup', `${g.deck.length} left`)}
     <div class="kc-bar"><span>👑 Kings drawn <b>${g.kings}/4</b></span><button class="pill" data-rules>📖 Rules</button></div>`;
 
-  let cardArea = cardBack('👑');
-  if (g.card) {
+  const ruleNow = () => {
+    if (!g.card) return '';
     const [title, desc] = RULES[rankOf(g.card)];
-    cardArea = `${cardFace(g.card)}
-      <div class="rule-now"><div class="kicker">${nm(state, g.drawer)} drew</div><h2>${title}</h2>
+    return `<div class="rule-now"><div class="kicker">${nm(state, g.drawer)} drew</div><h2>${title}</h2>
       <p>${rankOf(g.card) === 'K' ? kingText(g) : desc}</p></div>`;
-  }
+  };
+  const face = g.card ? cardFace(g.card) : cardBack('Tap to draw');
 
   if (g.phase === 'over') {
-    return `<div class="screen">${head}${cardArea}
+    return `<div class="screen">${head}${face}${ruleNow()}
       <div class="verdict good">🍻 ${nm(state, g.drawer)} drinks the King’s Cup!</div>
       <div class="grow"></div>
       <button class="primary" data-a="${act('kagain')}">New game</button>
@@ -120,31 +120,37 @@ export function view(state, c) {
       ${rulesSheet()}</div>`;
   }
 
-  let action;
+  // Above the card: whose turn it is. Below the rule: anything the drawer still has to do.
+  let turn, task = '', skip = '';
   const drawerHere = present(state, [g.drawer]).length > 0;
   const canResolve = c.me === g.drawer || !drawerHere;
-  if (g.pending === 'mate') {
-    action = canResolve
-      ? `<p class="hint center-text">Pick your mate:</p>${playerGrid(state, present(state, g.order).filter((id) => id !== g.drawer), 'kmate')}`
-      : `<div class="waiting">${nm(state, g.drawer)} is picking a mate…</div>`;
-  } else if (g.pending === 'rule') {
-    action = canResolve
-      ? `<div class="row"><input id="rule" maxlength="80" placeholder="Type your rule (optional)"><button data-rule>Add</button></div>
-         <button class="link" data-a="${act('krule', { text: '' })}">Just say it out loud</button>`
-      : `<div class="waiting">${nm(state, g.drawer)} is making a rule…</div>`;
+  const turnId = g.order[current(state, g)];
+  const myTurn = !g.pending && turnId === c.me;
+  if (g.pending) {
+    const doing = g.pending === 'mate' ? 'picking a mate' : 'making a rule';
+    turn = canResolve ? `<div class="turn me">${g.pending === 'mate' ? '🤝 Pick your mate below' : '📜 Make your rule below'}</div>`
+      : `<div class="turn">⏳ ${nm(state, g.drawer)} is ${doing}…</div>`;
+    if (canResolve && g.pending === 'mate') {
+      task = playerGrid(state, present(state, g.order).filter((id) => id !== g.drawer), 'kmate');
+    } else if (canResolve) {
+      task = `<div class="row"><input id="rule" maxlength="80" placeholder="Type your rule (optional)"><button data-rule>Add</button></div>
+        <button class="link" data-a="${act('krule', { text: '' })}">Just say it out loud</button>`;
+    }
+  } else if (myTurn) {
+    turn = '<div class="turn me">🎴 Your turn: tap the card to draw</div>';
   } else {
-    const turnId = g.order[current(state, g)];
-    action = turnId === c.me
-      ? `<button class="primary" data-a="${act('kdraw')}">🎴 Your turn: draw a card</button>`
-      : `<div class="turn">🎴 ${nm(state, turnId)}’s turn</div>
-         <button class="link" data-a="${act('kskip')}" data-confirm="Skip ${nm(state, turnId)}’s turn?">Skip their turn</button>`;
+    turn = `<div class="turn">🎴 ${nm(state, turnId)}’s turn</div>`;
+    skip = `<button class="link" data-a="${act('kskip')}" data-confirm="Skip ${nm(state, turnId)}’s turn?">Skip their turn</button>`;
   }
 
   return `<div class="screen">${head}
-    ${cardArea}
+    ${turn}
+    <button class="deck-tap" ${myTurn ? `data-a="${act('kdraw')}"` : 'disabled'}>${face}</button>
+    ${ruleNow()}
+    ${task}
     ${roles(state, g)}
     <div class="grow"></div>
-    ${action}
+    ${skip}
     ${rulesSheet()}
   </div>`;
 }

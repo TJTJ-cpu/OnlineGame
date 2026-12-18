@@ -112,7 +112,7 @@ export function view(state, c) {
     const missed = ids.filter((id) => g.pts[id] === 0);
     const rows = ids.map((id) => `<div class="sc-line"><span><i class="dot" style="background:${colorOf(state, id)}"></i>${nm(state, id)}</span><b>${g.pts[id] ? '+' + g.pts[id] : '0'}</b></div>`).join('')
       + `<div class="sc-line"><span>🎤 ${nm(state, g.giver)} <small>(clue)</small></span><b>+${g.giverPts}</b></div>`;
-    const drink = state.settings.drinks && missed.length ? `<p class="drink">🍺 Missed: ${names(state, missed)} ${missed.length > 1 ? 'drink' : 'drinks'}!</p>` : '';
+    const drink = missed.length ? `<p class="drink">🍺 Missed: ${names(state, missed)} ${missed.length > 1 ? 'drink' : 'drinks'}!</p>` : '';
     return `<div class="screen">${head}
       ${scale(g, zones(g.target) + ids.map((id) => needle(state, id, g.locks[id])).join(''))}
       ${drink}

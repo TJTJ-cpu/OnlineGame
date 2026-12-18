@@ -11,7 +11,7 @@ Little phone games. The start screen asks who's playing.
 
 ## 🎉 Us All: party games for 3–10 people in the same room
 
-Two switches in the lobby: **🍺 Drinking mode** (games say who drinks) and **🔞 18+ questions** (spicy questions mixed in).
+Made for drinking: the games say who drinks. About 1 question in 5 is a spicy (18+) one.
 
 - **Most Likely**: "Who is most likely to …?" Everyone votes for a player; the votes show as bars. 10 questions.
 - **Wavelength**: one clue-giver, everyone else drags their own needle and locks in. Guessers score 4/3/2/0 by distance; the clue-giver gets half the guessers' average. Everyone gives a clue (small groups go around twice).

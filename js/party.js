@@ -1,7 +1,14 @@
 // Shared helpers for the Us All (group) games.
-import { esc, act } from './util.js';
+import { esc, act, drawCard } from './util.js';
 
 export const MAX_PLAYERS = 10;
+export const SPICY_SHARE = 0.2;   // about 1 question in 5 comes from the 18+ list
+
+// Next question: mostly from the clean list, sometimes a spicy one. Each list has its own
+// no-repeat deck, so nothing comes back until its list has been used up.
+export const drawQuestion = (state, key, clean, spicy) => (Math.random() < SPICY_SHARE
+  ? spicy[drawCard(state, key + '18', spicy.length)]
+  : clean[drawCard(state, key, clean.length)]);
 // One color per seat, used for needles and name dots.
 export const COLORS = ['#ffd23f', '#ff5c8a', '#4cc9f0', '#8fd14f', '#c77dff', '#ff9f1c', '#f15bb5', '#00f5d4', '#fee440', '#ff6b6b'];
 

@@ -1,12 +1,10 @@
 // Most Likely: "Who is most likely to …?" Everyone votes for a player, then the votes are shown as bars.
 import { MOST_LIKELY, MOST_LIKELY_18 } from '../data/party.js';
-import { esc, act, drawCard } from './util.js';
-import { onlineIds, present, names, tooSoon, gtop, waitLine, playerGrid, bars, tally, standings, spectator } from './party.js';
+import { esc, act } from './util.js';
+import { drawQuestion, onlineIds, present, names, tooSoon, gtop, waitLine, playerGrid, bars, tally, standings, spectator } from './party.js';
 
 export const MIN = 3;
 export const ROUND = 10;
-
-const pool = (state) => (state.settings.adult ? MOST_LIKELY.concat(MOST_LIKELY_18) : MOST_LIKELY);
 
 export function start(state) {
   const g = { mode: 'ml', i: 0, total: {} };
@@ -15,8 +13,7 @@ export function start(state) {
 }
 
 function next(state, g) {
-  const p = pool(state);
-  g.q = p[drawCard(state, state.settings.adult ? 'ml18' : 'ml', p.length)];
+  g.q = drawQuestion(state, 'ml', MOST_LIKELY, MOST_LIKELY_18);
   g.ids = onlineIds(state);   // who votes (and can be voted for) this round
   g.votes = {};
   g.phase = 'vote';
@@ -79,7 +76,7 @@ export function view(state, c) {
 
   if (g.phase === 'reveal') {
     const tie = g.top.length > 1;
-    const drink = state.settings.drinks ? `<p class="drink">🍺 ${names(state, g.top)} ${tie ? 'drink' : 'drinks'}!</p>` : '';
+    const drink = `<p class="drink">🍺 ${names(state, g.top)} ${tie ? 'drink' : 'drinks'}!</p>`;
     return `<div class="screen">${head}
       ${question(g, true)}
       <div class="verdict good">👉 ${names(state, g.top)}${tie ? ' <small>(tie)</small>' : ''}</div>

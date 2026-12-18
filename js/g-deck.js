@@ -1,7 +1,7 @@
 // Deck of Cards: a shared 52-card deck (no Jokers) for making up your own games.
 // Tap to reveal the next card. Shuffle what's left, or reset all 52. Anyone draws, or take turns.
 import { act, shuffle } from './util.js';
-import { newDeck, cardFace, cardBack, miniCard } from './cards.js';
+import { newDeck, cardFace, cardBack } from './cards.js';
 import { onlineIds, present, nm, gtop } from './party.js';
 
 export const MIN = 1;
@@ -77,6 +77,5 @@ export function view(state, c) {
       <button data-a="${act('dreset')}" data-confirm="Put all 52 cards back and shuffle?">↺ Reset</button>
     </div>
     ${g.turns && turnId !== c.me ? `<button class="link" data-a="${act('dskip')}">Skip ${nm(state, turnId)}’s turn</button>` : ''}
-    ${g.drawn.length > 1 ? `<div><p class="kicker">Drawn (${g.drawn.length})</p><div class="history">${g.drawn.map((d) => miniCard(d.c)).join('')}</div></div>` : ''}
   </div>`;
 }

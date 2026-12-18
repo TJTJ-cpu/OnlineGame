@@ -51,7 +51,6 @@ function myPid() {
 function newState(name) {
   return {
     players: [{ id: 'h', name, on: true }],
-    settings: { adult: false, drinks: true },
     scores: {},
     game: null,
     decks: loadDecks(),
@@ -91,8 +90,6 @@ function apply(a, who) {
       state.game = G.start(state, who);
     } else if (a.type === 'lobby') {
       state.game = null;
-    } else if (a.type === 'set' && (a.key === 'adult' || a.key === 'drinks')) {
-      state.settings[a.key] = !state.settings[a.key];
     } else if (a.type === 'kick' && who === 'h' && a.id !== 'h') {
       const c = conns.get(a.id);
       if (c) { net.sendTo(c, { t: 'kicked' }); setTimeout(() => { try { c.close(); } catch {} }, 300); }
@@ -209,13 +206,10 @@ function banner() {
 
 function lobby() {
   const n = onlineIds(state).length;
-  const s = state.settings;
   const chips = state.players.map((p) => `<span class="pchip${p.on ? '' : ' off'}${p.id === me ? ' you' : ''}">
       <i class="dot" style="background:${colorOf(state, p.id)}"></i>${esc(p.name)}${p.id === 'h' ? ' ⭐' : ''}${p.on ? '' : ' <small>(away)</small>'}
       ${role === 'h' && p.id !== 'h' && !p.on ? `<button class="x" data-a="${act('kick', { id: p.id })}" data-confirm="Remove ${esc(p.name)} from the room?">✕</button>` : ''}
     </span>`).join('');
-  const sw = (key, label, onText, offText) =>
-    `<button class="switch${s[key] ? ' on' : ''}" data-a="${act('set', { key })}"><b>${label}</b><small>${s[key] ? onText : offText}</small></button>`;
   const card = ([id, emoji, title, sub]) => {
     const need = GAMES[id].MIN;
     const ok = n >= need;
@@ -223,17 +217,14 @@ function lobby() {
       <span><b>${title}</b><small>${ok ? sub : `Needs ${need}+ players`}</small></span></button>`;
   };
   return `<div class="screen">
-    <header class="lobby-head"><h1 class="logo">Us All</h1><p>Room <b class="code-inline">${esc(code)}</b> · ${state.players.length}/${MAX_PLAYERS} players</p></header>
+    <header class="lobby-head"><h1 class="logo">Us All</h1></header>
+    <div class="roomcode">Room Code: <b>${esc(code)}</b></div>
+    <p class="label center-text">Players ${state.players.length}/${MAX_PLAYERS}</p>
     <div class="chips">${chips}</div>
-    ${n < 3 ? `<button class="primary" data-ui="share">📤 Invite friends</button><p class="hint center-text">Friends join with code <b>${esc(code)}</b> or the invite link.</p>` : ''}
-    <div class="switches">
-      ${sw('drinks', '🍺 Drinking mode', 'On: games say who drinks', 'Off: points only')}
-      ${sw('adult', '🔞 18+ questions', 'On: spicy ones mixed in', 'Off: clean questions')}
-    </div>
     <div class="modes">${MENU.map(card).join('')}</div>
     ${scoreboard()}
     <div class="grow"></div>
-    <div class="foot"><span>v${APP_VERSION}</span>${n >= 3 ? '<button class="link" data-ui="share">Invite link</button>' : ''}<button class="link" data-ui="leave" data-confirm="${role === 'h' ? 'Close the room for everyone?' : 'Leave the room?'}">Leave</button></div>
+    <div class="foot"><span>v${APP_VERSION}</span><button class="link" data-ui="leave" data-confirm="${role === 'h' ? 'Close the room for everyone?' : 'Leave the room?'}">Leave</button></div>
   </div>`;
 }
 
@@ -323,23 +314,6 @@ async function startGuest(c) {
   }
 }
 
-async function share() {
-  const url = `${location.origin}${location.pathname}?all=${code}`;
-  try {
-    if (navigator.share) { await navigator.share({ title: 'Us All', text: `Join our game! Room ${code}`, url }); return; }
-  } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); toast('Invite link copied!'); }
-  catch { prompt('Copy this link and send it:', url); }
-}
-
-function toast(text) {
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.textContent = text;
-  document.body.append(t);
-  setTimeout(() => t.remove(), 2000);
-}
-
 async function leave() {
   sessionStorage.removeItem(SESSION_KEY);
   await net.leave();
@@ -358,7 +332,6 @@ async function ui(action) {
     }
     case 'join-invite': if (readName()) await startGuest(inviteCode); break;
     case 'forget-invite': inviteCode = ''; history.replaceState(null, '', location.pathname); render(); break;
-    case 'share': share(); break;
     case 'chooser': location.href = location.pathname; break;
     case 'leave': case 'home': leave(); break;
   }

@@ -94,8 +94,7 @@ export function view(state, c) {
       : g.outcome === 'guessed' ? `🕵️ ${imp} was caught, but guessed the word!`
       : `🕵️ The imposter got away! It was ${imp}.`;
     const crewWins = g.outcome === 'caught';
-    const drink = state.settings.drinks
-      ? `<p class="drink">🍺 ${crewWins ? `${imp} drinks!` : 'Everyone else drinks!'}</p>` : '';
+    const drink = `<p class="drink">🍺 ${crewWins ? `${imp} drinks!` : 'Everyone else drinks!'}</p>`;
     return `<div class="screen">${head}
       <div class="verdict ${crewWins ? 'good' : 'bad'}">${crewWins ? 'The group wins' : 'The imposter wins'}</div>
       <p class="big-msg center-text">${title}</p>

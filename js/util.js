@@ -1,5 +1,5 @@
 // Shown in the lobby; bump on every update so you can check every phone has the newest version.
-export const APP_VERSION = '2.0';
+export const APP_VERSION = '2.1';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

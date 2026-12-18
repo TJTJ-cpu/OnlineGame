@@ -19,8 +19,8 @@ function chooser() {
   app.innerHTML = `<div class="screen center">
     <h1 class="logo">Let’s play</h1><p class="tag">Who’s playing?</p>
     <div class="choose">
-      <button class="pick two" data-kind="two"><span class="emoji">💞</span><span><b>Us Two</b><small>Little games for the two of you on a call</small></span></button>
-      <button class="pick all" data-kind="all"><span class="emoji">🎉</span><span><b>Us All</b><small>Party games for 3–10 friends in one room</small></span></button>
+      <button class="pick two" data-kind="two"><span class="emoji">💞</span><span><b>Us Two</b><small>Little Games for the Two of You</small></span></button>
+      <button class="pick all" data-kind="all"><span class="emoji">🎉</span><span><b>Us All</b><small>Party Games for 3–10 Friends</small></span></button>
     </div>
   </div>`;
   app.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => open(b.dataset.kind)));

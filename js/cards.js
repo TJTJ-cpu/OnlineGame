@@ -15,4 +15,3 @@ export function cardFace(c) {
 }
 
 export const cardBack = (text = '') => `<div class="pcard back"><span>${text}</span></div>`;
-export const miniCard = (c) => `<span class="mini${red(c) ? ' red' : ''}">${c}</span>`;

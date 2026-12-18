@@ -1,12 +1,10 @@
 // Never Have I Ever: everyone secretly taps "I have" or "Never", then the answers are revealed.
 import { NEVER, NEVER_18 } from '../data/party.js';
-import { esc, act, drawCard } from './util.js';
-import { onlineIds, present, names, tooSoon, gtop, waitLine, standings, spectator } from './party.js';
+import { esc, act } from './util.js';
+import { drawQuestion, onlineIds, present, names, tooSoon, gtop, waitLine, standings, spectator } from './party.js';
 
 export const MIN = 2;
 export const ROUND = 15;
-
-const pool = (state) => (state.settings.adult ? NEVER.concat(NEVER_18) : NEVER);
 
 export function start(state) {
   const g = { mode: 'nh', i: 0, total: {} };
@@ -15,8 +13,7 @@ export function start(state) {
 }
 
 function next(state, g) {
-  const p = pool(state);
-  g.q = p[drawCard(state, state.settings.adult ? 'nh18' : 'nh', p.length)];
+  g.q = drawQuestion(state, 'nh', NEVER, NEVER_18);
   g.ids = onlineIds(state);
   g.ans = {};
   g.phase = 'ask';

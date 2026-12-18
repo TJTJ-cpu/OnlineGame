@@ -173,7 +173,7 @@ function lobby(c) {
       <div class="sc-row"><span>🌊 Wavelength</span><span>${wv}</span></div>
     </section>
     <div class="grow"></div>
-    <div class="foot"><span>Room ${esc(code)} · v${APP_VERSION}</span><button class="link" data-ui="share">Invite link</button><button class="link" data-ui="leave">Leave</button></div>
+    <div class="foot"><span>Room ${esc(code)} · v${APP_VERSION}</span><button class="link" data-ui="leave">Leave</button></div>
   </div>`;
 }
 
@@ -200,8 +200,7 @@ const VIEWS = {
   busy: () => `<div class="screen center"><div class="spinner"></div><p class="tag">${esc(busyText)}</p>
     <button class="link" data-ui="leave">Cancel</button></div>`,
   waiting: () => `<div class="screen center">
-    <p class="label center-text">Room code</p><div class="bigcode">${esc(code)}</div>
-    <button class="primary" data-ui="share">📤 Send invite link</button>
+    <div class="roomcode">Room Code: <b>${esc(code)}</b></div>
     <p class="tag pulse">Waiting for your partner to join…</p>
     <button class="link" data-ui="leave">Cancel</button></div>`,
   gone: () => `<div class="screen center"><div class="huge">😕</div><p>${esc(goneText)}</p>
@@ -260,23 +259,6 @@ async function startGuest(c) {
   }
 }
 
-async function share() {
-  const url = `${location.origin}${location.pathname}?room=${code}`;
-  try {
-    if (navigator.share) { await navigator.share({ title: 'Us Two', text: `Play with me! Room ${code}`, url }); return; }
-  } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); toast('Invite link copied!'); }
-  catch { prompt('Copy this link and send it:', url); }
-}
-
-function toast(text) {
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.textContent = text;
-  document.body.append(t);
-  setTimeout(() => t.remove(), 2000);
-}
-
 async function leave() {
   sessionStorage.removeItem(SESSION_KEY);
   await net.leave();
@@ -295,7 +277,6 @@ async function ui(action) {
     }
     case 'join-invite': if (readName()) await startGuest(inviteCode); break;
     case 'forget-invite': inviteCode = ''; history.replaceState(null, '', location.pathname); render(); break;
-    case 'share': share(); break;
     case 'chooser': location.href = location.pathname; break;
     case 'leave': case 'home': leave(); break;
   }
