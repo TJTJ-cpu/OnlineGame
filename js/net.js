@@ -2,14 +2,14 @@
 // The host's peer id is derived from the room code, so the guest can find it.
 import { ICE_SERVERS } from './config.js';
 
-const PREFIX = 'ustwo-v1-';
 const CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const peerOpts = () => (ICE_SERVERS.length ? { config: { iceServers: ICE_SERVERS } } : {});
 export const makeCode = () => Array.from({ length: 4 }, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join('');
 
 export class Net {
-  constructor() {
+  constructor(prefix = 'ustwo-v1-') {
+    this.prefix = prefix;   // peer-id prefix: keeps Us Two and Us All rooms apart
     this.peer = null;
     this.conn = null;
     this.role = null;     // 'h' host | 'g' guest
@@ -58,7 +58,7 @@ export class Net {
     for (let i = 0; i < attempts && !this.closed; i++) {
       const c = code || makeCode();
       try {
-        this.peer = await this._openPeer(PREFIX + c);
+        this.peer = await this._openPeer(this.prefix + c);
         this.code = c;
         this._setupHostPeer(this.peer);
         return c;
@@ -126,7 +126,7 @@ export class Net {
   _connect() {
     return new Promise((resolve, reject) => {
       const peer = this.peer;
-      const conn = peer.connect(PREFIX + this.code, { reliable: true, serialization: 'json' });
+      const conn = peer.connect(this.prefix + this.code, { reliable: true, serialization: 'json' });
       let settled = false;
       const done = (err) => {
         if (settled) return;

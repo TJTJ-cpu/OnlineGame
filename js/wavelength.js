@@ -3,7 +3,8 @@
 import { SCALES } from '../data/scales.js';
 import { esc, other, act, drawCard, shuffle, top } from './util.js';
 
-export const PER_SCALE = 4;              // each scale is played 4 times in a row, with a different target each time
+export const PER_SCALE = 4;     
+// each scale is played 4 times in a row, with a different target each time
 export const SCALES_PER_GAME = 3;
 export const ROUND = PER_SCALE * SCALES_PER_GAME;   // 12 rounds
 export const MAX = ROUND * 4;

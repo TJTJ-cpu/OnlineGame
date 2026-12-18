@@ -2,18 +2,18 @@
 // The host phone owns the game state: it applies every action (its own and the guest's)
 // and sends the full state to the guest after each change.
 import { Net } from './net.js';
-import { esc, other, act } from './util.js';
+import { esc, other, act, APP_VERSION } from './util.js';
 import * as describe from './describe.js';
 import * as knowme from './knowme.js';
 import * as guessme from './guessme.js';
 import * as wave from './wavelength.js';
 
 const MODES = { describe, knowme, guessme, wave };
-const APP_VERSION = '1.4';   // shown in the lobby; bump on every update so you can check both phones match
 const SESSION_KEY = 'ustwo-session';
 const NAME_KEY = 'ustwo-name';
 const DECKS_KEY = 'ustwo-decks';   // which words/questions are still unseen, kept across sessions
 const app = document.getElementById('app');
+document.title = 'Us Two';
 const net = new Net();
 
 let me = null;          // 'h' (host) | 'g' (guest)
@@ -194,7 +194,8 @@ const VIEWS = {
       <button class="primary" data-ui="create">Create a room</button>
       <div class="or">or join your partner's room</div>
       <div class="row"><input id="code" class="code-in" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
-      <button data-ui="join">Join</button></div>${msg}</div></div>`;
+      <button data-ui="join">Join</button></div>${msg}
+      <button class="link" data-ui="chooser">‹ Back</button></div></div>`;
   },
   busy: () => `<div class="screen center"><div class="spinner"></div><p class="tag">${esc(busyText)}</p>
     <button class="link" data-ui="leave">Cancel</button></div>`,
@@ -287,7 +288,7 @@ async function ui(action) {
     case 'create': if (readName()) await startHost(); break;
     case 'join': {
       if (!readName()) return;
-      const c = ((document.getElementById('code') || {}).value || '').trim().toUpperCase();
+      const c = ((document.getElementById('code') || {}).value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (c.length !== 4) return homeError('Enter the 4-letter room code.');
       await startGuest(c);
       break;
@@ -295,6 +296,7 @@ async function ui(action) {
     case 'join-invite': if (readName()) await startGuest(inviteCode); break;
     case 'forget-invite': inviteCode = ''; history.replaceState(null, '', location.pathname); render(); break;
     case 'share': share(); break;
+    case 'chooser': location.href = location.pathname; break;
     case 'leave': case 'home': leave(); break;
   }
 }
@@ -379,8 +381,5 @@ async function resume() {
     render();
   }
 }
-
-// Make the phone check for the newest files on every visit (see sw.js).
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 resume();
