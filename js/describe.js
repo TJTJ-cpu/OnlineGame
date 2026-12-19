@@ -122,8 +122,13 @@ function playView(state, c) {
   }
 
   const last = g.results.at(-1);
+  // The guesser gets the word's category as a clue (never the word itself).
+  const cat = g.category === 'mix' || !POOLS[g.category]
+    ? (g.card && g.card.cat) || '🎲 Anything'
+    : (CHOICES.find(([v]) => v === g.category) || [])[1];
   return `<div class="screen">${top('Describe it')}${hud}
-    <div class="guess-msg"><div class="emoji">🗣</div><h2>Guess out loud!</h2><p>${c.name(g.describer)} is describing</p></div>
+    <div class="card clue"><div class="cat">Clue: the category is</div><div class="word">${esc(cat)}</div></div>
+    <div class="guess-msg"><h2>🗣 Guess out loud!</h2><p>${c.name(g.describer)} is describing</p></div>
     <div class="last">${last ? `Last word: ${ICON[last.res]} ${esc(last.word)}` : '&nbsp;'}</div>
   </div>`;
 }

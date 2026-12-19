@@ -323,3 +323,5 @@ body.all .banner { color: #2a2200; }
 .ld-tl b { font-size: 1.15rem; text-align: center; }
 .ld-tl em { font-style: normal; color: var(--accent2); text-align: center; }
 .ld-tl.hl { background: #ffffff1f; }
+.card.clue { padding: 22px 18px; }
+.card.clue .word { font-size: 2rem; }
