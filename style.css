@@ -327,14 +327,27 @@ body.all .banner { color: #2a2200; }
 .card.clue .word { font-size: 2rem; }
 
 /* Drink or Pass */
-.fd-row { display: grid; grid-template-columns: repeat(3, minmax(0, 86px)); justify-content: center; gap: 12px; }
-.fd-slot { border-radius: 12px; }
-.fd-slot .pcard { width: 100%; max-width: none; padding: 7px 8px; border-radius: 12px; box-shadow: 0 4px 12px #0006; }
-.fd-slot .pc-c { font-size: 1.05rem; }
-.fd-slot .pc-m { font-size: 2.4rem; }
-.fd-slot .pcard.back span { padding: 2px 11px; }
+.fd-row { display: grid; grid-template-columns: repeat(4, minmax(0, 80px)); justify-content: center; gap: 10px; position: relative; }
+.fd-slot { border-radius: 11px; grid-row: 1; }
+.fd-slot.empty { aspect-ratio: 5 / 7; border: 2px dashed var(--card2); }
+.fd-slot .pcard { width: 100%; max-width: none; padding: 6px 7px; border-radius: 11px; box-shadow: 0 4px 12px #0006; }
+.fd-slot .pc-c { font-size: 1rem; }
+.fd-slot .pc-m { font-size: 2.2rem; }
 .fd-slot.ok { box-shadow: 0 0 0 3px var(--ok); }
 .fd-slot.bad { box-shadow: 0 0 0 3px var(--bad); }
+.fd-slot.dim { opacity: .4; }
+/* Fixed columns, so the card sliding off can share the 4th place. */
+.fd-slot:nth-child(1) { grid-column: 1; } .fd-slot:nth-child(2) { grid-column: 2; } .fd-slot:nth-child(3) { grid-column: 3; } .fd-slot:nth-child(n+4) { grid-column: 4; }
+.fd-slot.gone { opacity: 0; pointer-events: none; }
+/* A new card: the others move one place right, the oldest fades off, the new one turns over on the left. */
+.fd-row.slide .fd-slot { animation: fd-shift .35s ease-out; }
+.fd-row.slide .fd-slot.empty { animation: none; }
+.fd-row.slide .fd-slot.new { animation: fd-new .45s ease-out .1s backwards; }
+.fd-row.slide .fd-slot.gone { animation: fd-gone .3s ease-in; }
+@keyframes fd-shift { from { transform: translateX(calc(-100% - 10px)); } }
+@keyframes fd-new { from { transform: translateX(-35%) perspective(400px) rotateY(-90deg); opacity: 0; } }
+@keyframes fd-gone { from { opacity: .4; } to { opacity: 0; transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) { .fd-row.slide .fd-slot { animation: none !important; } }
 
 /* How to play */
 .top-r { display: flex; align-items: center; gap: 8px; }

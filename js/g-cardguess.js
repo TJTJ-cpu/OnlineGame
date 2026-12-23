@@ -6,7 +6,7 @@ import * as fd from './cardguess-core.js';
 export const MIN = 2;
 
 export function start(state, who) {
-  const g = { mode: 'fd' };
+  const g = { mode: 'dp' };
   fd.setup(g, onlineIds(state), who);
   return g;
 }
@@ -32,6 +32,8 @@ export function apply(state, a, who) {
     state.game = start(state, who);
   } else return { skip: true };
 }
+
+export const mount = fd.mount;
 
 export function view(state, c) {
   const g = state.game;

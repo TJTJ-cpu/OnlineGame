@@ -10,9 +10,9 @@ import * as guessme from './guessme.js';
 import * as wave from './wavelength.js';
 import * as lineup from './lineup.js';
 import * as dice from './dice.js';
-import * as cards from './cardguess.js';
+import * as pass from './cardguess.js';
 
-const MODES = { describe, knowme, guessme, wave, lineup, dice, cards };
+const MODES = { describe, knowme, guessme, wave, lineup, dice, pass };
 const SESSION_KEY = 'ustwo-session';
 const NAME_KEY = 'ustwo-name';
 const DECKS_KEY = 'ustwo-decks';   // which words/questions are still unseen, kept across sessions
@@ -173,7 +173,7 @@ function lobby(c) {
       ${card('wave', '🌊', 'Wavelength', 'Give a clue, find the spot on the scale')}
       ${card('lineup', '🔢', 'Line Up', 'Describe your secret numbers, play them in order')}
       ${card('dice', '🎲', 'Liar’s Dice 吹牛', 'Roll, bid out loud, call 开 to reveal')}
-      ${card('cards', '🍻', 'Drink or Pass', 'Wrong = drink and go again. Right = next person')}
+      ${card('pass', '🍻', 'Drink or Pass', 'Wrong = drink and go again. Right = next person')}
     </div>
     <section class="scoreboard"><h3>This session</h3>
       <div class="sc-row"><span>🗣 Describe it</span><span>${n('h')} ${s.describe.h} · ${n('g')} ${s.describe.g}</span></div>

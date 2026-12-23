@@ -1,11 +1,12 @@
 // Drink or Pass, shared by Us Two and Us All. Everyone plays through one 52-card deck together.
-// The questions go around the circle, one per player, each with a new card from the deck:
-//   1. red or black   2. higher or lower than card 1   3. inside or outside cards 1 and 2
+// The table shows the latest 4 cards, newest on the left. The questions go around the circle, one per
+// player, each with a new card from the deck:
+//   red or black  >  higher or lower than the newest card  >  inside or outside the newest two  > (repeat)
 // Right = pass to the next player, who gets the next question. Wrong = drink and go again: same
-// question, next card. After question 3 the table is cleared. The game ends when the deck is empty.
-// Ties (same number) count as wrong. Aces are high.
+// question, next card. Every card drawn goes on the table, right or wrong. The game ends when the
+// deck is empty. Ties (same number) count as wrong. Aces are high.
 import { act } from './util.js';
-import { newDeck, rankOf, suitOf, cardFace, cardBack } from './cards.js';
+import { newDeck, rankOf, suitOf, cardFace } from './cards.js';
 
 const VAL = { A: 14, K: 13, Q: 12, J: 11 };
 const val = (c) => VAL[rankOf(c)] || Number(rankOf(c));
@@ -13,6 +14,7 @@ const isRed = (c) => suitOf(c) === '♥' || suitOf(c) === '♦';
 const label = (c) => rankOf(c) + suitOf(c);
 
 export const DECK = 52;
+const SHOWN = 4;
 export const STAGES = [
   { q: 'Red or black?', opts: [['red', '🟥 Red'], ['black', '⬛ Black']] },
   { q: 'Higher or lower?', opts: [['higher', '⬆️ Higher'], ['lower', '⬇️ Lower']] },
@@ -25,15 +27,15 @@ export function setup(g, ids, first) {
   g.deck = newDeck();
   g.sips = {};
   g.last = null;    // the last card drawn: { who, c, choice, ok }
-  g.cards = [];     // the right cards on the table, shared by everyone (what the next question compares with)
-  g.rounds = 0;     // how many times the table has been cleared
+  g.table = [];     // the latest cards, newest first: { c, ok } (one extra, so it can slide off)
+  g.stage = 0;      // which question is next
+  g.rounds = 0;     // how many times all three questions have been answered
   g.phase = 'guess';
   newTurn(g);
 }
 
 function newTurn(g) {
-  g.miss = null;    // this player's last wrong card
-  g.drinks = 0;     // their sips this turn
+  g.drinks = 0;     // this player's sips this turn
   g.by = null;      // set once they have guessed wrong
 }
 
@@ -52,36 +54,38 @@ export function pass(g, on) {
   newTurn(g);
 }
 
-// All three questions answered: clear the table. With 3, 6 or 9 players everyone would get the same
-// question every time, so every second round keeps the last card and starts at higher or lower.
-function clearTable(g, on) {
+// The next question. With 3, 6 or 9 players everyone would get the same question every time, so every
+// second round skips red or black.
+function nextStage(g, on) {
+  if (++g.stage < STAGES.length) return;
   g.rounds++;
-  const keep = g.order.filter(on).length % 3 === 0 && g.rounds % 2 === 1;
-  g.cards = keep ? g.cards.slice(-1) : [];
+  g.stage = g.order.filter(on).length % 3 === 0 && g.rounds % 2 === 1 ? 1 : 0;
 }
 
+// The newest cards, which the current question compares with (none, one or two of them).
+const refs = (g) => g.table.slice(0, g.stage).map((t) => t.c);
+
 function right(g, guess, c) {
-  const [a, b] = g.cards, v = val(c);
-  if (g.cards.length === 0) return guess === (isRed(c) ? 'red' : 'black');
-  if (g.cards.length === 1) return guess === 'higher' ? v > val(a) : v < val(a);
+  const [a, b] = refs(g), v = val(c);
+  if (g.stage === 0) return guess === (isRed(c) ? 'red' : 'black');
+  if (g.stage === 1) return guess === 'higher' ? v > val(a) : v < val(a);
   const lo = Math.min(val(a), val(b)), hi = Math.max(val(a), val(b));
   return guess === 'inside' ? v > lo && v < hi : v < lo || v > hi;
 }
 
 export function guess(g, who, choice, on) {
-  const s = STAGES[g.cards.length];
+  const s = STAGES[g.stage];
   if (g.phase !== 'guess' || player(g, on) !== who || !s || !s.opts.some(([v]) => v === choice)) return false;
   if (Date.now() - (g.at || 0) < 500) return false;   // a double tap would answer the next question too
   const c = g.deck.pop();
   const ok = right(g, choice, c);
   g.at = Date.now();
   g.last = { who, c, choice, ok };
+  g.table = [{ c, ok }, ...g.table].slice(0, SHOWN + 1);
   if (ok) {
-    g.cards.push(c);
-    if (g.cards.length === STAGES.length) clearTable(g, on);
+    nextStage(g, on);
     pass(g, on);
   } else {
-    g.miss = c;
     g.by = who;
     g.drinks++;
     g.sips[who] = (g.sips[who] || 0) + 1;
@@ -100,17 +104,27 @@ export function fix(g, on) {
 
 // ---------- screen
 
-const row = (g) => `<div class="fd-row">${STAGES.map((_, i) => {
-  const missed = i === g.cards.length && g.miss;
-  const c = g.cards[i] || (missed ? g.miss : null);
-  return `<div class="fd-slot${missed ? ' bad' : g.cards[i] ? ' ok' : ''}">${c ? cardFace(c) : cardBack(i + 1)}</div>`;
-}).join('')}</div>`;
+// The latest cards, newest on the left. Cards the current question doesn't use are dimmed.
+const row = (g) => `<div class="fd-row">${Array.from({ length: SHOWN }, (_, i) => {
+  const t = g.table[i];
+  if (!t) return '<div class="fd-slot empty"></div>';
+  const dim = g.phase === 'guess' && g.stage > 0 && i >= g.stage;
+  return `<div class="fd-slot${i ? '' : t.ok ? ' new ok' : ' new bad'}${dim ? ' dim' : ''}">${cardFace(t.c)}</div>`;
+}).join('')}${g.table[SHOWN] ? `<div class="fd-slot gone">${cardFace(g.table[SHOWN].c)}</div>` : ''}</div>`;
+
+// Slide the cards along when a new one has just been drawn (not on every redraw).
+let shown = null;   // cards drawn when this phone last drew the row
+export function mount(state, root) {
+  const n = DECK - state.game.deck.length;
+  if (shown !== null && n === shown + 1) root.querySelector('.fd-row')?.classList.add('slide');
+  shown = n;
+}
 
 // What the current guess means, using the cards on the table.
 export function hint(g) {
-  const [a, b] = g.cards;
-  if (g.cards.length === 0) return 'Red is ♥ or ♦. Black is ♠ or ♣.';
-  if (g.cards.length === 1) {
+  const [a, b] = refs(g);
+  if (g.stage === 0) return 'Red is ♥ or ♦. Black is ♠ or ♣.';
+  if (g.stage === 1) {
     if (val(a) === 14) return `Compared with <b>${label(a)}</b>. Nothing is higher than an Ace, so say lower!`;
     if (val(a) === 2) return `Compared with <b>${label(a)}</b>. Nothing is lower than a 2, so say higher!`;
     return `Compared with <b>${label(a)}</b>. Another ${rankOf(a)} is wrong. Aces are highest.`;
@@ -143,6 +157,7 @@ export function screen(g, name, me, on) {
     const rows = [...g.order].sort((a, b) => (g.sips[b] || 0) - (g.sips[a] || 0));
     const most = g.sips[rows[0]] || 0;
     return `${bar}
+      ${row(g)}
       <div class="center-block"><div class="huge">🎉</div><p class="big-msg">You finished the deck!</p></div>
       ${lastLine(g, name, me)}
       <div class="scorecard">${rows.map((id) =>
@@ -154,13 +169,13 @@ export function screen(g, name, me, on) {
 
   const who = player(g, on);
   const mine = who === me;
-  const s = STAGES[g.cards.length];
+  const s = STAGES[g.stage];
   const drinks = g.drinks ? ` · 🍺${g.drinks} this turn` : '';
   return `${bar}
     <div class="turn${mine ? ' me' : ''}">🍻 ${mine ? 'Your turn' : `${name(who)}’s turn`}${drinks}</div>
     ${row(g)}
     ${lastLine(g, name, me)}
-    <div class="question small">${g.miss ? 'Again: ' : ''}${s.q}</div>
+    <div class="question small">${g.drinks ? 'Again: ' : ''}${s.q}</div>
     <p class="hint center-text">${hint(g)}</p>
     <div class="grow"></div>
     ${mine ? `<div class="choices">${s.opts.map(([v, l]) => `<button class="big choice" data-a="${act('fdguess', { v })}">${l}</button>`).join('')}</div>`
