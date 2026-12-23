@@ -31,17 +31,18 @@ const DICE = {
   ],
 };
 
-const BUS = {
-  title: '🚌 Ride the Bus',
-  goal: 'Guess 4 cards in a row.',
+const FINISH = {
+  title: '🎴 Finish the Deck',
+  goal: 'Take turns guessing cards until the whole deck is gone.',
   steps: [
-    '<b>Card 1:</b> red or black? Wrong = 1 sip.',
-    '<b>Card 2:</b> higher or lower than card 1? Wrong = 2 sips.',
-    '<b>Card 3:</b> will it land inside (between) your first two cards, or outside them? With a 4 and a 10, a 7 is inside and a King is outside. Wrong = 3 sips.',
-    '<b>Card 4:</b> which suit? Wrong = 4 sips.',
-    'If you’re wrong, try again or pass to the next player. Get all four and hand out 4 sips.',
+    'Everyone shares one deck of 52 cards. On your turn you answer three questions.',
+    '<b>Red or black?</b> Guess the color of the next card.',
+    '<b>Higher or lower?</b> Will the next card be higher or lower than your first card?',
+    '<b>Inside or outside?</b> Will the next card land between your first two cards, or not? With a 4 and a 10, a 7 is inside and a King is outside.',
+    '<b>Wrong? Drink</b>, and you get the same question again with a new card until you’re right.',
+    'Get all three right and it’s the next player’s turn. The game ends when the deck is empty.',
   ],
-  tips: ['The same number is always wrong. Aces are the highest card.', 'First two cards far apart? Say inside. Close together? Say outside.'],
+  tips: ['The same number is always wrong. Aces are the highest card.', 'First two cards far apart? Say inside. Close together? Say outside.', 'Cards never come back, so remember what’s already gone.'],
 };
 
 const HELP = {
@@ -93,7 +94,7 @@ const HELP = {
   },
   lineup: LINEUP('Each of the 4 levels gives you one more card.'),
   dice: DICE,
-  bus: BUS,
+  finish: FINISH,
 
   // ---------- Us All
   ml: {
@@ -168,7 +169,7 @@ const HELP = {
     tips: ['If only one person has done it, they have to tell the story.'],
   },
   ld: DICE,
-  rb: BUS,
+  fd: FINISH,
   kc: {
     title: '👑 Kings Cup',
     goal: 'Take turns drawing cards. Every card has a rule. Don’t draw the 4th King.',

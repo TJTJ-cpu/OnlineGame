@@ -326,17 +326,15 @@ body.all .banner { color: #2a2200; }
 .card.clue { padding: 22px 18px; }
 .card.clue .word { font-size: 2rem; }
 
-/* Ride the Bus */
-.rb-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.rb-slot { border-radius: 12px; transition: box-shadow .2s; }
-.rb-slot .pcard { width: 100%; max-width: none; padding: 5px 6px; border-radius: 10px; box-shadow: 0 4px 12px #0006; }
-.rb-slot .pc-c { font-size: .85rem; }
-.rb-slot .pc-m { font-size: 2.2rem; }
-.rb-slot .pcard.back { font-size: 1.2rem; }
-.rb-slot .pcard.back span { padding: 2px 9px; }
-.rb-slot.ok { box-shadow: 0 0 0 3px var(--ok); }
-.rb-slot.bad { box-shadow: 0 0 0 3px var(--bad); }
-.choices.four .choice { min-height: 64px; }
+/* Finish the Deck */
+.fd-row { display: grid; grid-template-columns: repeat(3, minmax(0, 86px)); justify-content: center; gap: 12px; }
+.fd-slot { border-radius: 12px; }
+.fd-slot .pcard { width: 100%; max-width: none; padding: 7px 8px; border-radius: 12px; box-shadow: 0 4px 12px #0006; }
+.fd-slot .pc-c { font-size: 1.05rem; }
+.fd-slot .pc-m { font-size: 2.4rem; }
+.fd-slot .pcard.back span { padding: 2px 11px; }
+.fd-slot.ok { box-shadow: 0 0 0 3px var(--ok); }
+.fd-slot.bad { box-shadow: 0 0 0 3px var(--bad); }
 
 /* How to play */
 .top-r { display: flex; align-items: center; gap: 8px; }

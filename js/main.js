@@ -10,9 +10,9 @@ import * as guessme from './guessme.js';
 import * as wave from './wavelength.js';
 import * as lineup from './lineup.js';
 import * as dice from './dice.js';
-import * as bus from './bus.js';
+import * as finish from './finish.js';
 
-const MODES = { describe, knowme, guessme, wave, lineup, dice, bus };
+const MODES = { describe, knowme, guessme, wave, lineup, dice, finish };
 const SESSION_KEY = 'ustwo-session';
 const NAME_KEY = 'ustwo-name';
 const DECKS_KEY = 'ustwo-decks';   // which words/questions are still unseen, kept across sessions
@@ -173,7 +173,7 @@ function lobby(c) {
       ${card('wave', '🌊', 'Wavelength', 'Give a clue, find the spot on the scale')}
       ${card('lineup', '🔢', 'Line Up', 'Describe your secret numbers, play them in order')}
       ${card('dice', '🎲', 'Liar’s Dice 吹牛', 'Roll, bid out loud, call 开 to reveal')}
-      ${card('bus', '🚌', 'Ride the Bus', 'Red or black, higher or lower… guess 4 in a row')}
+      ${card('finish', '🎴', 'Finish the Deck', 'Red or black? Wrong = drink. Play until the cards run out')}
     </div>
     <section class="scoreboard"><h3>This session</h3>
       <div class="sc-row"><span>🗣 Describe it</span><span>${n('h')} ${s.describe.h} · ${n('g')} ${s.describe.g}</span></div>
@@ -358,6 +358,7 @@ async function resume() {
   me = saved.role; code = saved.code;
   if (me === 'h' && saved.state) {
     state = saved.state;
+    if (state.game && !MODES[state.game.mode]) state.game = null;   // a game an update removed
     link = 'lost';
     screen = 'busy'; busyText = `Reopening room ${code}…`;
     render();

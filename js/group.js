@@ -14,10 +14,10 @@ import * as dk from './g-deck.js';
 import * as hs from './g-hotseat.js';
 import * as lu from './g-lineup.js';
 import * as ld from './g-dice.js';
-import * as rb from './g-bus.js';
+import * as fd from './g-finish.js';
 import * as wp from './g-picks.js';
 
-const GAMES = { ml, gw, imp, nh, kc, dk, hs, lu, ld, rb, wp };
+const GAMES = { ml, gw, imp, nh, kc, dk, hs, lu, ld, fd, wp };
 const MENU = [
   ['ml', '👉', 'Most Likely', 'Who in the group is most likely to…? Vote!'],
   ['wp', '👀', 'Who’d They Pick?', 'One of you secretly picks a friend. Guess who!'],
@@ -27,7 +27,7 @@ const MENU = [
   ['imp', '🕵️', 'Imposter', 'One of you doesn’t know the secret word'],
   ['nh', '🙋', 'Never Have I Ever', 'Tap “I have” or “Never”, then reveal'],
   ['ld', '🎲', 'Liar’s Dice 吹牛', 'Roll, bid out loud, call 开 to reveal'],
-  ['rb', '🚌', 'Ride the Bus', 'Red or black, higher or lower… guess 4 in a row'],
+  ['fd', '🎴', 'Finish the Deck', 'Red or black? Wrong = drink. Play until the cards run out'],
   ['kc', '👑', 'Kings Cup', 'Draw a card, follow the rule'],
   ['dk', '🃏', 'Deck of Cards', 'A shared deck for your own games'],
 ];
@@ -394,6 +394,7 @@ async function resume() {
   if (role === 'h' && saved.state) {
     me = 'h';
     state = saved.state;
+    if (state.game && !GAMES[state.game.mode]) state.game = null;   // a game an update removed
     for (const p of state.players) p.on = p.id === 'h';   // everyone else shows as away until they reconnect
     const keep = state;
     state = null;
