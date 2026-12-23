@@ -1,7 +1,7 @@
-// Finish the Deck for the group: go around the circle until all 52 cards are gone. See finish-core.js.
+// Drink or Pass for the group: go around the circle until all 52 cards are gone. See cardguess-core.js.
 import { act } from './util.js';
 import { onlineIds, present, nm, tooSoon, gtop } from './party.js';
-import * as fd from './finish-core.js';
+import * as fd from './cardguess-core.js';
 
 export const MIN = 2;
 
@@ -26,8 +26,7 @@ export function apply(state, a, who) {
   if (a.type === 'fdguess') {
     if (!fd.guess(g, who, a.v, on)) return { skip: true };
   } else if (a.type === 'fdskip' && g.phase === 'guess' && a.id === fd.player(g, on)) {
-    g.last = null;
-    fd.pass(g, on);
+    fd.pass(g, on);   // the next player gets the same question
   } else if (a.type === 'fdagain' && g.phase === 'done') {
     if (tooSoon(g)) return { skip: true };
     state.game = start(state, who);
@@ -41,5 +40,5 @@ export function view(state, c) {
   const who = fd.player(g, on);
   const skip = g.phase === 'guess' && who !== c.me
     ? `<button class="link" data-a="${act('fdskip', { id: who })}" data-confirm="Skip ${nm(state, who)}’s turn?">Skip their turn</button>` : '';
-  return `<div class="screen">${gtop('Finish the Deck', `${g.deck.length} left`)}${fd.screen(g, name, c.me, on)}${skip}</div>`;
+  return `<div class="screen">${gtop('Drink or Pass', `${g.deck.length} left`)}${fd.screen(g, name, c.me, on)}${skip}</div>`;
 }

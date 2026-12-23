@@ -31,18 +31,19 @@ const DICE = {
   ],
 };
 
-const FINISH = {
-  title: '🎴 Finish the Deck',
-  goal: 'Take turns guessing cards until the whole deck is gone.',
+const CARD_GUESS = {
+  title: '🍻 Drink or Pass',
+  goal: 'Guess the next card. Right, and you pass the turn on. Wrong, and you drink and go again.',
   steps: [
-    'Everyone shares one deck of 52 cards. On your turn you answer three questions.',
+    'Everyone shares one deck of 52 cards and the cards on the table. Each player gets one question, in this order:',
     '<b>Red or black?</b> Guess the color of the next card.',
-    '<b>Higher or lower?</b> Will the next card be higher or lower than your first card?',
-    '<b>Inside or outside?</b> Will the next card land between your first two cards, or not? With a 4 and a 10, a 7 is inside and a King is outside.',
-    '<b>Wrong? Drink</b>, and you get the same question again with a new card until you’re right.',
-    'Get all three right and it’s the next player’s turn. The game ends when the deck is empty.',
+    '<b>Higher or lower?</b> The next player guesses if the next card is higher or lower than that one.',
+    '<b>Inside or outside?</b> The player after that guesses if the next card lands between the two cards, or not. With a 4 and a 10, a 7 is inside and a King is outside.',
+    '<b>Right:</b> the next person goes. <b>Wrong:</b> drink, and answer the same question again with a new card.',
+    'After inside or outside, the table is cleared and it starts again. The game ends when the deck is empty.',
   ],
-  tips: ['The same number is always wrong. Aces are the highest card.', 'First two cards far apart? Say inside. Close together? Say outside.', 'Cards never come back, so remember what’s already gone.'],
+  tips: ['The same number is always wrong. Aces are the highest card.', 'Two cards far apart? Say inside. Close together? Say outside.',
+    'With 3, 6 or 9 players, every second round keeps the last card and skips red or black, so you don’t always get the same question.'],
 };
 
 const HELP = {
@@ -94,7 +95,7 @@ const HELP = {
   },
   lineup: LINEUP('Each of the 4 levels gives you one more card.'),
   dice: DICE,
-  finish: FINISH,
+  cards: CARD_GUESS,
 
   // ---------- Us All
   ml: {
@@ -169,7 +170,7 @@ const HELP = {
     tips: ['If only one person has done it, they have to tell the story.'],
   },
   ld: DICE,
-  fd: FINISH,
+  fd: CARD_GUESS,
   kc: {
     title: '👑 Kings Cup',
     goal: 'Take turns drawing cards. Every card has a rule. Don’t draw the 4th King.',

@@ -1,11 +1,11 @@
-// Finish the Deck for two: take turns until all 52 cards are gone. See finish-core.js.
+// Drink or Pass for two: take turns until all 52 cards are gone. See cardguess-core.js.
 import { top } from './util.js';
-import * as fd from './finish-core.js';
+import * as fd from './cardguess-core.js';
 
 const on = () => true;
 
 export function start(state, who) {
-  const g = { mode: 'finish' };
+  const g = { mode: 'cards' };
   fd.setup(g, ['h', 'g'], who);
   return g;
 }
@@ -23,5 +23,5 @@ export function apply(state, a, who) {
 export function view(state, c) {
   const g = state.game;
   const name = (id) => (id === c.me ? 'You' : c.name(id));
-  return `<div class="screen">${top('Finish the Deck', `${g.deck.length} left`)}${fd.screen(g, name, c.me, on)}</div>`;
+  return `<div class="screen">${top('Drink or Pass', `${g.deck.length} left`)}${fd.screen(g, name, c.me, on)}</div>`;
 }

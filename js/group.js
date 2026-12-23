@@ -14,7 +14,7 @@ import * as dk from './g-deck.js';
 import * as hs from './g-hotseat.js';
 import * as lu from './g-lineup.js';
 import * as ld from './g-dice.js';
-import * as fd from './g-finish.js';
+import * as fd from './g-cardguess.js';
 import * as wp from './g-picks.js';
 
 const GAMES = { ml, gw, imp, nh, kc, dk, hs, lu, ld, fd, wp };
@@ -27,7 +27,7 @@ const MENU = [
   ['imp', '🕵️', 'Imposter', 'One of you doesn’t know the secret word'],
   ['nh', '🙋', 'Never Have I Ever', 'Tap “I have” or “Never”, then reveal'],
   ['ld', '🎲', 'Liar’s Dice 吹牛', 'Roll, bid out loud, call 开 to reveal'],
-  ['fd', '🎴', 'Finish the Deck', 'Red or black? Wrong = drink. Play until the cards run out'],
+  ['fd', '🍻', 'Drink or Pass', 'Wrong = drink and go again. Right = next person'],
   ['kc', '👑', 'Kings Cup', 'Draw a card, follow the rule'],
   ['dk', '🃏', 'Deck of Cards', 'A shared deck for your own games'],
 ];

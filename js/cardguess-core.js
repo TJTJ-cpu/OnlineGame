@@ -1,8 +1,8 @@
-// Finish the Deck, shared by Us Two and Us All. Everyone plays through one 52-card deck together.
-// On your turn you answer three questions, each with a new card from the deck:
+// Drink or Pass, shared by Us Two and Us All. Everyone plays through one 52-card deck together.
+// The questions go around the circle, one per player, each with a new card from the deck:
 //   1. red or black   2. higher or lower than card 1   3. inside or outside cards 1 and 2
-// Wrong = drink, and the same question is asked again with the next card until you get it right.
-// After the third one it's the next player's turn. The game ends when the deck is empty.
+// Right = pass to the next player, who gets the next question. Wrong = drink and go again: same
+// question, next card. After question 3 the table is cleared. The game ends when the deck is empty.
 // Ties (same number) count as wrong. Aces are high.
 import { act } from './util.js';
 import { newDeck, rankOf, suitOf, cardFace, cardBack } from './cards.js';
@@ -24,16 +24,17 @@ export function setup(g, ids, first) {
   g.turn = Math.max(0, g.order.indexOf(first));
   g.deck = newDeck();
   g.sips = {};
-  g.last = null;    // the last card drawn: { who, c, choice, ok, done }
-  fresh(g);
+  g.last = null;    // the last card drawn: { who, c, choice, ok }
+  g.cards = [];     // the right cards on the table, shared by everyone (what the next question compares with)
+  g.rounds = 0;     // how many times the table has been cleared
+  g.phase = 'guess';
+  newTurn(g);
 }
 
-function fresh(g) {
-  g.cards = [];     // this turn's right cards (what the next question compares with)
-  g.miss = null;    // the last wrong card for the current question
-  g.drinks = 0;     // sips this turn
-  g.by = null;
-  g.phase = 'guess';
+function newTurn(g) {
+  g.miss = null;    // this player's last wrong card
+  g.drinks = 0;     // their sips this turn
+  g.by = null;      // set once they have guessed wrong
 }
 
 // Whose turn it is: the next player in the circle who is still here.
@@ -48,7 +49,15 @@ export const player = (g, on) => g.order[current(g, on)];
 
 export function pass(g, on) {
   g.turn = (current(g, on) + 1) % g.order.length;
-  fresh(g);
+  newTurn(g);
+}
+
+// All three questions answered: clear the table. With 3, 6 or 9 players everyone would get the same
+// question every time, so every second round keeps the last card and starts at higher or lower.
+function clearTable(g, on) {
+  g.rounds++;
+  const keep = g.order.filter(on).length % 3 === 0 && g.rounds % 2 === 1;
+  g.cards = keep ? g.cards.slice(-1) : [];
 }
 
 function right(g, guess, c) {
@@ -65,23 +74,27 @@ export function guess(g, who, choice, on) {
   if (Date.now() - (g.at || 0) < 500) return false;   // a double tap would answer the next question too
   const c = g.deck.pop();
   const ok = right(g, choice, c);
-  g.by = who;
   g.at = Date.now();
-  if (ok) { g.cards.push(c); g.miss = null; }
-  else { g.miss = c; g.drinks++; g.sips[who] = (g.sips[who] || 0) + 1; }
-  const done = ok && g.cards.length === STAGES.length;
-  g.last = { who, c, choice, ok, done };
+  g.last = { who, c, choice, ok };
+  if (ok) {
+    g.cards.push(c);
+    if (g.cards.length === STAGES.length) clearTable(g, on);
+    pass(g, on);
+  } else {
+    g.miss = c;
+    g.by = who;
+    g.drinks++;
+    g.sips[who] = (g.sips[who] || 0) + 1;
+  }
   if (!g.deck.length) g.phase = 'done';
-  else if (done) pass(g, on);
   return true;
 }
 
-// The player whose turn it was left partway through: the next player starts fresh.
+// The player whose turn it was left after a wrong guess: the next player takes over the question.
 export function fix(g, on) {
   if (g.phase !== 'guess' || !g.by || player(g, on) === g.by) return false;
   g.turn = current(g, on);
-  g.last = null;
-  fresh(g);
+  newTurn(g);
   return true;
 }
 
@@ -114,8 +127,8 @@ function lastLine(g, name, me) {
   const l = g.last;
   if (!l) return '<p class="note">&nbsp;</p>';
   const said = `${name(l.who)} said ${l.choice}, it was <b>${label(l.c)}</b>.`;
-  if (!l.ok) return `<p class="drink">❌ ${said} ${l.who === me ? 'Drink' : 'They drink'}! 🍺</p>`;
-  return `<p class="note">✅ ${said}${l.done ? ' All three done!' : ''}</p>`;
+  if (!l.ok) return `<p class="drink">❌ ${said} ${l.who === me ? 'Drink' : 'They drink'} and go again! 🍺</p>`;
+  return `<p class="note">✅ ${said} Pass!</p>`;
 }
 
 const sipsLine = (g, name) => {
@@ -144,7 +157,7 @@ export function screen(g, name, me, on) {
   const s = STAGES[g.cards.length];
   const drinks = g.drinks ? ` · 🍺${g.drinks} this turn` : '';
   return `${bar}
-    <div class="turn${mine ? ' me' : ''}">🎴 ${mine ? 'Your turn' : `${name(who)}’s turn`}${drinks}</div>
+    <div class="turn${mine ? ' me' : ''}">🍻 ${mine ? 'Your turn' : `${name(who)}’s turn`}${drinks}</div>
     ${row(g)}
     ${lastLine(g, name, me)}
     <div class="question small">${g.miss ? 'Again: ' : ''}${s.q}</div>
