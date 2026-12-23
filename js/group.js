@@ -4,6 +4,7 @@
 import { GroupNet } from './groupnet.js';
 import { esc, act, APP_VERSION, roomCode, shareInvite } from './util.js';
 import { MAX_PLAYERS, player, onlineIds, colorOf } from './party.js';
+import { openHelp } from './help.js';
 import * as ml from './g-mostlikely.js';
 import * as gw from './g-wave.js';
 import * as imp from './g-imposter.js';
@@ -13,16 +14,20 @@ import * as dk from './g-deck.js';
 import * as hs from './g-hotseat.js';
 import * as lu from './g-lineup.js';
 import * as ld from './g-dice.js';
+import * as rb from './g-bus.js';
+import * as wp from './g-picks.js';
 
-const GAMES = { ml, gw, imp, nh, kc, dk, hs, lu, ld };
+const GAMES = { ml, gw, imp, nh, kc, dk, hs, lu, ld, rb, wp };
 const MENU = [
   ['ml', '👉', 'Most Likely', 'Who in the group is most likely to…? Vote!'],
+  ['wp', '👀', 'Who’d They Pick?', 'One of you secretly picks a friend. Guess who!'],
   ['hs', '🔥', 'Hot Seat', 'Who in the room really knows you?'],
   ['gw', '🌊', 'Wavelength', 'One clue, everyone finds the spot'],
   ['lu', '🔢', 'Line Up', 'Describe your secret numbers, play them in order'],
   ['imp', '🕵️', 'Imposter', 'One of you doesn’t know the secret word'],
   ['nh', '🙋', 'Never Have I Ever', 'Tap “I have” or “Never”, then reveal'],
   ['ld', '🎲', 'Liar’s Dice 吹牛', 'Roll, bid out loud, call 开 to reveal'],
+  ['rb', '🚌', 'Ride the Bus', 'Red or black, higher or lower… guess 4 in a row'],
   ['kc', '👑', 'Kings Cup', 'Draw a card, follow the rule'],
   ['dk', '🃏', 'Deck of Cards', 'A shared deck for your own games'],
 ];
@@ -235,12 +240,13 @@ function lobby() {
 }
 
 function scoreboard() {
-  const gws = state.scores.gw || {}, ims = state.scores.imp || {}, hss = state.scores.hs || {};
-  const sum = (id) => (gws[id] || 0) + (ims[id] || 0) + (hss[id] || 0);
-  const ids = state.players.map((p) => p.id).filter((id) => gws[id] != null || ims[id] != null || hss[id] != null);
+  // Only the games that have been played this session get a column.
+  const cols = [['👀', 'wp'], ['🔥', 'hs'], ['🌊', 'gw'], ['🕵️', 'imp']].filter(([, k]) => state.scores[k]).map(([e, k]) => [e, state.scores[k]]);
+  const sum = (id) => cols.reduce((n, [, s]) => n + (s[id] || 0), 0);
+  const ids = state.players.map((p) => p.id).filter((id) => cols.some(([, s]) => s[id] != null));
   if (!ids.length) return '';
   ids.sort((a, b) => sum(b) - sum(a));
-  const rows = ids.map((id) => `<div class="sc-row"><span>${esc(player(state, id).name)}</span><span>🔥 ${hss[id] || 0} · 🌊 ${gws[id] || 0} · 🕵️ ${ims[id] || 0}</span></div>`).join('');
+  const rows = ids.map((id) => `<div class="sc-row"><span>${esc(player(state, id).name)}</span><span>${cols.map(([e, s]) => `${e} ${s[id] || 0}`).join(' · ')}</span></div>`).join('');
   return `<section class="scoreboard"><h3>This session</h3>${rows}</section>`;
 }
 
@@ -340,6 +346,7 @@ async function ui(action) {
     case 'join-invite': if (readName()) await startGuest(inviteCode); break;
     case 'forget-invite': inviteCode = ''; history.replaceState(null, '', location.pathname); render(); break;
     case 'chooser': location.href = location.pathname; break;
+    case 'help': if (state && state.game) openHelp(state.game.mode); break;
     case 'share': shareInvite('all', code, 'Us All'); break;
     case 'leave': case 'home': leave(); break;
   }

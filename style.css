@@ -325,3 +325,25 @@ body.all .banner { color: #2a2200; }
 .ld-tl.hl { background: #ffffff1f; }
 .card.clue { padding: 22px 18px; }
 .card.clue .word { font-size: 2rem; }
+
+/* Ride the Bus */
+.rb-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rb-slot { border-radius: 12px; transition: box-shadow .2s; }
+.rb-slot .pcard { width: 100%; max-width: none; padding: 5px 6px; border-radius: 10px; box-shadow: 0 4px 12px #0006; }
+.rb-slot .pc-c { font-size: .85rem; }
+.rb-slot .pc-m { font-size: 2.2rem; }
+.rb-slot .pcard.back { font-size: 1.2rem; }
+.rb-slot .pcard.back span { padding: 2px 9px; }
+.rb-slot.ok { box-shadow: 0 0 0 3px var(--ok); }
+.rb-slot.bad { box-shadow: 0 0 0 3px var(--bad); }
+.choices.four .choice { min-height: 64px; }
+
+/* How to play */
+.top-r { display: flex; align-items: center; gap: 8px; }
+.help { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: var(--card2); color: var(--ink); font-weight: 800; font-size: 1rem; flex: none; position: relative; }
+.help::after { content: ''; position: absolute; inset: -6px; }   /* bigger tap area */
+.help-in h4 { margin: 16px 0 6px; color: var(--accent2); }
+.help-in ol, .help-in ul { margin: 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.4; }
+.help-goal { margin: 8px 0 0; font-size: 1.1rem; font-weight: 600; }
+.idea { margin-top: 10px !important; padding: 8px 12px; background: var(--card); border-radius: 12px; }
+.idea b { color: var(--accent2); }

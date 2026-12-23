@@ -3,14 +3,16 @@
 // and sends the full state to the guest after each change.
 import { Net } from './net.js';
 import { esc, other, act, APP_VERSION, roomCode, shareInvite } from './util.js';
+import { openHelp } from './help.js';
 import * as describe from './describe.js';
 import * as knowme from './knowme.js';
 import * as guessme from './guessme.js';
 import * as wave from './wavelength.js';
 import * as lineup from './lineup.js';
 import * as dice from './dice.js';
+import * as bus from './bus.js';
 
-const MODES = { describe, knowme, guessme, wave, lineup, dice };
+const MODES = { describe, knowme, guessme, wave, lineup, dice, bus };
 const SESSION_KEY = 'ustwo-session';
 const NAME_KEY = 'ustwo-name';
 const DECKS_KEY = 'ustwo-decks';   // which words/questions are still unseen, kept across sessions
@@ -171,6 +173,7 @@ function lobby(c) {
       ${card('wave', '🌊', 'Wavelength', 'Give a clue, find the spot on the scale')}
       ${card('lineup', '🔢', 'Line Up', 'Describe your secret numbers, play them in order')}
       ${card('dice', '🎲', 'Liar’s Dice 吹牛', 'Roll, bid out loud, call 开 to reveal')}
+      ${card('bus', '🚌', 'Ride the Bus', 'Red or black, higher or lower… guess 4 in a row')}
     </div>
     <section class="scoreboard"><h3>This session</h3>
       <div class="sc-row"><span>🗣 Describe it</span><span>${n('h')} ${s.describe.h} · ${n('g')} ${s.describe.g}</span></div>
@@ -285,6 +288,7 @@ async function ui(action) {
     case 'join-invite': if (readName()) await startGuest(inviteCode); break;
     case 'forget-invite': inviteCode = ''; history.replaceState(null, '', location.pathname); render(); break;
     case 'chooser': location.href = location.pathname; break;
+    case 'help': if (state && state.game) openHelp(state.game.mode); break;
     case 'share': shareInvite('room', code, 'Us Two'); break;
     case 'leave': case 'home': leave(); break;
   }

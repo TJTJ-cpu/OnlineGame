@@ -1,5 +1,5 @@
 // Shown in the lobby; bump on every update so you can check every phone has the newest version.
-export const APP_VERSION = '2.4';
+export const APP_VERSION = '2.5';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,5 +53,8 @@ function toast(text) {
   setTimeout(() => t.remove(), 2000);
 }
 
+// Opens the "How to play" sheet for the current game (see help.js).
+export const helpBtn = '<button class="help" data-ui="help" aria-label="How to play">?</button>';
+
 export const top = (title, right = '') =>
-  `<header class="top"><button class="back" data-a="${act('lobby')}">‹ Lobby</button><h2>${title}</h2><span class="top-r">${right}</span></header>`;
+  `<header class="top"><button class="back" data-a="${act('lobby')}">‹ Lobby</button><h2>${title}</h2><span class="top-r">${right}${helpBtn}</span></header>`;

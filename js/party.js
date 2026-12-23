@@ -1,5 +1,5 @@
 // Shared helpers for the Us All (group) games.
-import { esc, act, drawCard } from './util.js';
+import { esc, act, drawCard, helpBtn } from './util.js';
 
 export const MAX_PLAYERS = 10;
 export const SPICY_SHARE = 0.2;   // about 1 question in 5 comes from the 18+ list
@@ -35,7 +35,7 @@ export function addScore(state, game, id, pts) {
 
 // Header with a back button that asks first, since it ends the game for everyone.
 export const gtop = (title, right = '') =>
-  `<header class="top"><button class="back" data-a="${act('lobby')}" data-confirm="End this game for everyone?">‹ Lobby</button><h2>${title}</h2><span class="top-r">${right}</span></header>`;
+  `<header class="top"><button class="back" data-a="${act('lobby')}" data-confirm="End this game for everyone?">‹ Lobby</button><h2>${title}</h2><span class="top-r">${right}${helpBtn}</span></header>`;
 
 // "3/5 answered · Waiting for Noy and Bee" plus a way to stop waiting for someone who wandered off.
 export function waitLine(state, ids, doneIds, word, forceType) {

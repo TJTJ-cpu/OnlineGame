@@ -15,7 +15,7 @@ For two people on a call.
   <img src="images/two-wavelength.jpg" width="200">
 </p>
 
-**Describe it** · **Know Me** · **Guess Me** · **Wavelength** · **Line Up** · **Liar's Dice**
+**Describe it** · **Know Me** · **Guess Me** · **Wavelength** · **Line Up** · **Liar's Dice** · **Ride the Bus**
 
 ## 🎉 Us All
 Party games for 3–10 friends in one room.
@@ -27,9 +27,10 @@ Party games for 3–10 friends in one room.
   <img src="images/all-kingscup.jpg" width="200">
 </p>
 
-**Most Likely** · **Hot Seat** · **Wavelength** · **Line Up** · **Imposter** · **Never Have I Ever** · **Liar's Dice** · **Kings Cup** · **Deck of Cards**
+**Most Likely** · **Who'd They Pick?** · **Hot Seat** · **Wavelength** · **Line Up** · **Imposter** · **Never Have I Ever** · **Liar's Dice** · **Ride the Bus** · **Kings Cup** · **Deck of Cards**
 
 ## How to play
 1. Open the link and pick **Us Two** or **Us All**.
 2. One person creates a room.
 3. Everyone else joins with the **room code**.
+4. Tap **?** in any game to see how to play.

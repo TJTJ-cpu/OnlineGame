@@ -1,6 +1,7 @@
 // Kings Cup: take turns drawing from one shared deck; every card has a rule.
 // The 4th King ends the game (that player drinks the King's Cup).
-import { esc, act } from './util.js';
+import { esc, act, drawCard } from './util.js';
+import { KINGS_IDEAS, KINGS_LABEL } from '../data/kings.js';
 import { RANKS, newDeck, rankOf, cardFace, cardBack } from './cards.js';
 import { onlineIds, present, nm, names, tooSoon, gtop, playerGrid } from './party.js';
 
@@ -57,6 +58,8 @@ export function apply(state, a, who) {
     g.drawer = who;
     g.at = Date.now();
     const r = rankOf(c);
+    const ideas = KINGS_IDEAS[r];
+    g.idea = ideas ? ideas[drawCard(state, 'kc-' + r, ideas.length)] : null;
     if (r === 'K') { g.kings++; if (g.kings >= 4) { g.phase = 'over'; return; } }
     else if (r === 'Q') g.qm = who;
     else if (r === '8') { g.mate = null; g.pending = 'mate'; }
@@ -107,7 +110,8 @@ export function view(state, c) {
     if (!g.card) return '';
     const [title, desc] = RULES[rankOf(g.card)];
     return `<div class="rule-now"><div class="kicker">${nm(state, g.drawer)} drew</div><h2>${title}</h2>
-      <p>${rankOf(g.card) === 'K' ? kingText(g) : desc}</p></div>`;
+      <p>${rankOf(g.card) === 'K' ? kingText(g) : desc}</p>
+      ${g.idea ? `<p class="idea">💡 ${KINGS_LABEL[rankOf(g.card)]}: <b>${esc(g.idea)}</b></p>` : ''}</div>`;
   };
   const face = g.card ? cardFace(g.card) : cardBack('Tap to draw');
 
